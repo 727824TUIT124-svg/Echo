@@ -50,8 +50,9 @@ Ensure `ffmpeg -version` works for audio decoding (Windows: `winget install Gyan
 ### 2. Cache External ONNX Encoders (Once While Online, ~100 MB)
 `yam.onnx` and `dino.onnx` are excluded from Git via `.gitignore` and verified by SHA-256:
 ```powershell
-python -c "from features import encoder; encoder('audio'); encoder('image')"
+python download_models.py
 ```
+*(Or `python -c "from features import encoder; encoder('audio'); encoder('image')"`.)*
 
 ### 3. Run the Application
 - **Cinematic web app + modular API** (`http://127.0.0.1:8000`; copy [`.env.example`](.env.example) to `.env` to override CORS/limits/Adaption key):
@@ -136,6 +137,12 @@ python scripts/validation/run_phase5_1_audit.py
 - Unfamiliar observations (`unfamiliar_review` / `unfamiliar_biological`) require expert review and **never** establish confirmed new species discovery.
 - Ghost Population results describe the supplied synthetic monitoring dataset.
 - Adaption cloud training awaits `ADAPTION_API_KEY` and credit-estimate approval.
+
+## Merged Remote History & Preserved Documentation
+This repository preserves both independent EchoTrace histories (`512740c` local Phase 1–5.1 implementation and `fe92d3d` initial remote commit by `Arfan2803`) via an explicit unrelated-histories merge:
+- **Retained at root:** [`download_models.py`](download_models.py), [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md), [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md), [`docs/REQUIREMENTS_CHECKLIST.md`](docs/REQUIREMENTS_CHECKLIST.md).
+- **Preserved without module collisions:** [`legacy/remote_echotrace/`](legacy/remote_echotrace/) contains the parallel FastAPI/SQLite/Plotly/Leaflet prototype (`backend/*.py`, `frontend/*`, `start_echotrace.ps1`, `tests/test_api.py`) so it does not shadow active `backend/schemas/` or `backend/services/` packages or break `frontend/` TypeScript builds.
+- **Excluded from tracking:** `frontend/node_modules/`, `frontend/dist/`, `*.tsbuildinfo`, `yam.onnx`, `dino.onnx`, `backend_data/`, and duplicate `backup_starter/` remain accessible in commit `fe92d3d` history.
 
 ## Attribution
 ESC-50 (Karol J. Piczak, CC BY-NC) · UCI Anuran Calls MFCCs (Juan G. Colonna et al., CC BY 4.0) · Caltech Camera Traps (Beery, Van Horn & Perona, CDLA Permissive) · Google YAMNet ONNX · Meta DINOv2 Small ONNX.

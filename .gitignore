@@ -1,21 +1,23 @@
-# Python bytecode & virtual environments
+# Python bytecode, caches & virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
 .venv/
 venv/
 env/
 
-# External ONNX encoder weights (downloaded separately & SHA-256 verified)
+# External ONNX encoder weights (downloaded separately via download_models.py & SHA-256 verified)
 *.onnx
 *.part
 
-# Optional raw external downloads
+# Optional raw external downloads & runtime data
 clips/
 photos/
 labels.zip
 frogs.zip
 *.zip
+backend_data/
 
 # Frontend dependencies & build artifacts
 frontend/node_modules/
