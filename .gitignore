@@ -1,4 +1,4 @@
-# Python bytecode & environments
+# Python bytecode & virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
@@ -10,24 +10,26 @@ env/
 *.onnx
 *.part
 
-# Raw optional downloaded datasets
+# Optional raw external downloads
 clips/
 photos/
 labels.zip
 frogs.zip
+*.zip
 
-# Frontend dependencies & local build artifacts
+# Frontend dependencies & build artifacts
 frontend/node_modules/
 frontend/dist/
 *.tsbuildinfo
 
-# IDE & OS clutter
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+
+# Logs, OS & IDE clutter
+*.log
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Logs & temporary files
-*.log
-.env
-.env.*

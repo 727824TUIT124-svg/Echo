@@ -1,9 +1,22 @@
-numpy
-scipy
+# Core scientific & ML stack
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
 scikit-learn>=1.4
-threadpoolctl
-Pillow
-onnxruntime
-streamlit
-matplotlib
-adaption
+joblib>=1.3
+threadpoolctl>=3.2
+Pillow>=10.0
+onnxruntime>=1.17
+matplotlib>=3.8
+
+# Web API & ASGI server
+starlette>=0.37
+uvicorn>=0.29
+anyio>=4.0
+python-multipart>=0.0.9
+
+# Legacy Streamlit UI
+streamlit>=1.32
+
+# Optional cloud integration (offline fallback works without ADAPTION_API_KEY)
+adaption>=0.21

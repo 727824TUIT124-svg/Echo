@@ -8,6 +8,7 @@ interface CinematicBackdropProps {
   alt?: string;
   kenBurns?: boolean;
   grade?: 'forest' | 'night' | 'portal' | 'void';
+  loading?: 'eager' | 'lazy';
 }
 
 const GRADES: Record<NonNullable<CinematicBackdropProps['grade']>, string> = {
@@ -29,6 +30,7 @@ export function CinematicBackdrop({
   alt = '',
   kenBurns = true,
   grade = 'forest',
+  loading = 'eager',
 }: CinematicBackdropProps) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -80,7 +82,7 @@ export function CinematicBackdrop({
         <img
           src={posterSrc}
           alt={alt}
-          loading="eager"
+          loading={loading}
           decoding="async"
           className={kenBurns ? 'ken-burns' : undefined}
           style={{

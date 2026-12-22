@@ -1,0 +1,604 @@
+{
+  "raw_audit": {
+    "row_counts_raw": {
+      "sites": 120,
+      "species": 10,
+      "habitat_by_wave": 492,
+      "reference_occupancy": 2400,
+      "surveys": 5864,
+      "detector_outputs": 58637
+    },
+    "cal_blind_verification": {
+      "total_sites": 120,
+      "cal_sites": 60,
+      "blind_sites": 60,
+      "overlap_cal_blind": 0,
+      "by_region": {
+        "CENTRAL": {
+          "BLIND": 20,
+          "CAL": 20
+        },
+        "NORTH": {
+          "BLIND": 20,
+          "CAL": 20
+        },
+        "SOUTH": {
+          "BLIND": 20,
+          "CAL": 20
+        }
+      },
+      "derivation": "CAL = sites present in reference_occupancy.csv; BLIND = remaining sites (never site-number order)."
+    },
+    "duplicates": {
+      "sites_site_id": 0,
+      "species_species_id": 0,
+      "habitat_site_wave": 12,
+      "surveys_survey_id": 104,
+      "detector_survey_species": 1037,
+      "reference_site_species_wave": 0
+    },
+    "missing_values": {
+      "habitat": {
+        "canopy_fraction": 6,
+        "fragmentation": 14,
+        "disturbance_index": 10,
+        "water_availability": 15
+      },
+      "surveys": {
+        "active_minutes": 57,
+        "noise_index": 130,
+        "obstruction_index": 155,
+        "rain_index": 143
+      },
+      "detector_outputs": {
+        "reported_detection": 4799,
+        "model_score": 5184,
+        "event_count": 4788
+      }
+    },
+    "duration_anomalies": {
+      "active_minutes_null": 57,
+      "active_minutes_negative": 19,
+      "active_minutes_zero": 451,
+      "active_exceeds_scheduled": 16,
+      "active_min": -5.0,
+      "active_max": 265.0
+    },
+    "join_integrity": {
+      "detector_unmatched_survey_ids": 0,
+      "detector_unmatched_species_ids": 0,
+      "surveys_unmatched_site_ids": 0,
+      "habitat_unmatched_site_ids": 0
+    },
+    "formatting_inconsistencies": {
+      "detector_species_whitespace_rows": 484,
+      "survey_wave_raw_values": [
+        " W0 ",
+        " W1 ",
+        " W2 ",
+        " W3 ",
+        "W0",
+        "W0 ",
+        "W1",
+        "W1 ",
+        "W2",
+        "W2 ",
+        "W3",
+        "W3 ",
+        "w0",
+        "w1",
+        "w2",
+        "w3"
+      ],
+      "survey_modality_raw_values": [
+        " audio ",
+        " camera ",
+        "audio",
+        "audio ",
+        "camera",
+        "camera "
+      ],
+      "survey_firmware_raw_values": [
+        " F1 ",
+        " F2 ",
+        "F1",
+        "F1 ",
+        "F2",
+        "F2 ",
+        "f1",
+        "f2"
+      ],
+      "survey_time_of_day_raw_values": [
+        " dawn ",
+        " day ",
+        " night ",
+        "dawn",
+        "dawn ",
+        "day",
+        "day ",
+        "night",
+        "night "
+      ]
+    },
+    "raw_sha256": {
+      "sites.csv": "c497d83131fd2ae5bf79d35074fb2ff6ada4882632979d21d5dc4d6728f78b88",
+      "species.csv": "20cc16b07183065cd8cef8ed7df0b6967784555c6f6ff7e0dd1dc664dc01796a",
+      "habitat_by_wave.csv": "99fccdd016e7fe5a5de703b2ad709f90e67bdda6a861b4efb64e1e825b48db32",
+      "reference_occupancy.csv": "93fcb9fc67d123f4667a9e9eb2506577b3841f2d72dbf3e8b5c46972290c69a9",
+      "surveys.csv": "bf04dc22fd0f18dd545d3288f7c13ece713a0204d5f86f5252f60b65d0ccb911",
+      "detector_outputs.csv": "7cded8799249d8c6f3e91d7465a6abc9f460c066aed07a138a3755788ed5571b"
+    }
+  },
+  "cleaning_report": {
+    "raw_counts": {
+      "habitat": 492,
+      "surveys": 5864,
+      "detector_outputs": 58637
+    },
+    "clean_counts": {
+      "sites": 120,
+      "species": 10,
+      "habitat": 480,
+      "surveys": 5760,
+      "detector_outputs": 57600,
+      "observations_joined": 57600,
+      "cal_sites": 60,
+      "blind_sites": 60
+    },
+    "deduplication": {
+      "habitat_duplicates_resolved": 12,
+      "surveys_duplicates_resolved": 104,
+      "detector_duplicates_resolved": 1037
+    },
+    "flags_after_clean": {
+      "surveys_zero_effort": 519,
+      "surveys_invalid_duration": 91,
+      "surveys_invalid_and_zero_overlap": 76,
+      "surveys_unique_affected_any": 534,
+      "detector_missing_rows": 4702,
+      "score_missing_rows": 5078,
+      "event_missing_rows": 4695,
+      "informative_observations": 52141,
+      "uninformative_observations": 5459,
+      "blind_rows_with_ref_label": 0
+    },
+    "parsing_reconciliation": {
+      "reported_detection": {
+        "raw_missing": 4799,
+        "bool_strings_parsed": 213,
+        "invalid_coerced_to_na": 0,
+        "final_missing_after_dedup": 4702
+      },
+      "model_score": {
+        "raw_missing": 5184,
+        "percent_strings_parsed": 263,
+        "invalid_coerced_to_na": 0,
+        "out_of_range_clipped_raw": 200,
+        "final_missing_after_dedup": 5078
+      },
+      "event_count": {
+        "raw_missing": 4788,
+        "negative_clipped_raw": 138,
+        "final_missing_after_dedup": 4695
+      }
+    },
+    "rules": {
+      "identifiers": "Trimmed whitespace and uppercased IDs/wave/firmware; lowercased modality/time_of_day/guild.",
+      "duplicates": "Retained most-complete row (fewest nulls) with deterministic key sort tie-break.",
+      "durations": "Clipped active_minutes to [0, scheduled_minutes]; zero/negative flagged as zero_effort (uninformative).",
+      "missing_detections": "Explicitly retained as NaN with detector_missing=1; NEVER imputed as absence.",
+      "blind_isolation": "Verified 0 BLIND rows carry reference_occupancy labels."
+    }
+  },
+  "detection_bias_cv": {
+    "true_detection_p_y1_given_z1": {
+      "n_surveys": 12995,
+      "base_rate": 0.2559,
+      "brier": 0.169,
+      "log_loss": 0.5141,
+      "ece": 0.0136,
+      "roc_auc": 0.7108,
+      "mean_pred": 0.2576
+    },
+    "false_positive_p_y1_given_z0": {
+      "n_surveys": 13140,
+      "base_rate": 0.0524,
+      "brier": 0.049,
+      "log_loss": 0.1998,
+      "ece": 0.0008,
+      "roc_auc": 0.6319,
+      "mean_pred": 0.0528
+    },
+    "bias_by_wave_on_occupied_cal": {
+      "W0": {
+        "observed_det_rate": 0.2878,
+        "mean_p_det_hat": 0.2877,
+        "mean_active_min": 113.4,
+        "mean_noise": 0.333,
+        "mean_obstruction": 0.407
+      },
+      "W1": {
+        "observed_det_rate": 0.2498,
+        "mean_p_det_hat": 0.2497,
+        "mean_active_min": 113.82,
+        "mean_noise": 0.347,
+        "mean_obstruction": 0.401
+      },
+      "W2": {
+        "observed_det_rate": 0.2618,
+        "mean_p_det_hat": 0.2619,
+        "mean_active_min": 86.24,
+        "mean_noise": 0.398,
+        "mean_obstruction": 0.435
+      },
+      "W3": {
+        "observed_det_rate": 0.2195,
+        "mean_p_det_hat": 0.2197,
+        "mean_active_min": 87.45,
+        "mean_noise": 0.413,
+        "mean_obstruction": 0.424
+      }
+    },
+    "bias_by_firmware_on_occupied_cal": {
+      "F1": {
+        "n": 9440,
+        "observed_det_rate": 0.2424,
+        "mean_p_det_hat": 0.2425
+      },
+      "F2": {
+        "n": 3555,
+        "observed_det_rate": 0.292,
+        "mean_p_det_hat": 0.2918
+      }
+    },
+    "bias_by_modality_on_occupied_cal": {
+      "audio": {
+        "n": 6450,
+        "observed_det_rate": 0.314,
+        "mean_p_det_hat": 0.3138
+      },
+      "camera": {
+        "n": 6545,
+        "observed_det_rate": 0.1988,
+        "mean_p_det_hat": 0.1989
+      }
+    }
+  },
+  "occupancy_cv_comparison": {
+    "best_model": "bayesian_detection_corrected",
+    "models": {
+      "naive_any_detection": {
+        "brier": 0.2449,
+        "log_loss": 0.9672,
+        "ece": 0.2321,
+        "roc_auc": 0.744,
+        "precision": 0.676,
+        "recall": 0.9271
+      },
+      "naive_detection_rate": {
+        "brier": 0.289,
+        "log_loss": 1.1833,
+        "ece": 0.3417,
+        "roc_auc": 0.89,
+        "precision": 1.0,
+        "recall": 0.093
+      },
+      "ecological_prior_only": {
+        "brier": 0.2143,
+        "log_loss": 0.623,
+        "ece": 0.0371,
+        "roc_auc": 0.7236,
+        "precision": 0.6771,
+        "recall": 0.6505
+      },
+      "bayesian_detection_corrected": {
+        "brier": 0.0978,
+        "log_loss": 0.3136,
+        "ece": 0.0132,
+        "roc_auc": 0.9379,
+        "precision": 0.8837,
+        "recall": 0.834,
+        "brier_95ci": [
+          0.0896,
+          0.106
+        ],
+        "roc_auc_95ci": [
+          0.9283,
+          0.9471
+        ]
+      },
+      "bayesian_score_enhanced": {
+        "brier": 0.0974,
+        "log_loss": 0.3152,
+        "ece": 0.0295,
+        "roc_auc": 0.9397,
+        "precision": 0.8885,
+        "recall": 0.8282,
+        "brier_95ci": [
+          0.0884,
+          0.1066
+        ],
+        "roc_auc_95ci": [
+          0.9298,
+          0.9485
+        ]
+      }
+    }
+  },
+  "temporal_trends": {
+    "total_site_species_pairs": 1200,
+    "overall_trend_counts": {
+      "stable_or_increasing": 565,
+      "uncertain_requires_investigation": 254,
+      "habitat_associated_decline": 233,
+      "likely_genuine_local_loss": 130,
+      "possible_observation_failure": 18
+    },
+    "by_region": {
+      "CENTRAL": {
+        "mean_psi_w0": 0.5498,
+        "mean_psi_w3": 0.4172,
+        "mean_delta_psi": -0.1326,
+        "mean_delta_naive": -0.0531,
+        "mean_delta_pdet": -0.0712,
+        "mean_delta_canopy": -0.1706,
+        "trend_counts": {
+          "stable_or_increasing": 190,
+          "habitat_associated_decline": 106,
+          "uncertain_requires_investigation": 69,
+          "likely_genuine_local_loss": 30,
+          "possible_observation_failure": 5
+        }
+      },
+      "NORTH": {
+        "mean_psi_w0": 0.5164,
+        "mean_psi_w3": 0.4444,
+        "mean_delta_psi": -0.072,
+        "mean_delta_naive": -0.0742,
+        "mean_delta_pdet": -0.1317,
+        "mean_delta_canopy": -0.1073,
+        "trend_counts": {
+          "stable_or_increasing": 129,
+          "uncertain_requires_investigation": 122,
+          "habitat_associated_decline": 89,
+          "likely_genuine_local_loss": 48,
+          "possible_observation_failure": 12
+        }
+      },
+      "SOUTH": {
+        "mean_psi_w0": 0.542,
+        "mean_psi_w3": 0.515,
+        "mean_delta_psi": -0.027,
+        "mean_delta_naive": 0.0205,
+        "mean_delta_pdet": 0.014,
+        "mean_delta_canopy": -0.0112,
+        "trend_counts": {
+          "stable_or_increasing": 246,
+          "uncertain_requires_investigation": 63,
+          "likely_genuine_local_loss": 52,
+          "habitat_associated_decline": 38,
+          "possible_observation_failure": 1
+        }
+      }
+    },
+    "by_species": {
+      "SP01": {
+        "guild": "canopy_bird",
+        "conservation_weight": 3,
+        "mean_psi_w0": 0.4133,
+        "mean_psi_w3": 0.2246,
+        "mean_delta_psi": -0.1887,
+        "mean_delta_naive": -0.0483,
+        "mean_delta_pdet": -0.059,
+        "n_genuine_loss_sites": 14,
+        "n_obs_failure_sites": 0
+      },
+      "SP02": {
+        "guild": "ground_mammal",
+        "conservation_weight": 1,
+        "mean_psi_w0": 0.6862,
+        "mean_psi_w3": 0.5644,
+        "mean_delta_psi": -0.1219,
+        "mean_delta_naive": -0.0597,
+        "mean_delta_pdet": -0.0573,
+        "n_genuine_loss_sites": 18,
+        "n_obs_failure_sites": 2
+      },
+      "SP03": {
+        "guild": "amphibian",
+        "conservation_weight": 2,
+        "mean_psi_w0": 0.5928,
+        "mean_psi_w3": 0.3618,
+        "mean_delta_psi": -0.2309,
+        "mean_delta_naive": -0.0797,
+        "mean_delta_pdet": -0.0649,
+        "n_genuine_loss_sites": 21,
+        "n_obs_failure_sites": 0
+      },
+      "SP04": {
+        "guild": "nocturnal_mammal",
+        "conservation_weight": 4,
+        "mean_psi_w0": 0.4495,
+        "mean_psi_w3": 0.536,
+        "mean_delta_psi": 0.0865,
+        "mean_delta_naive": 0.024,
+        "mean_delta_pdet": -0.0454,
+        "n_genuine_loss_sites": 9,
+        "n_obs_failure_sites": 0
+      },
+      "SP05": {
+        "guild": "understory_bird",
+        "conservation_weight": 2,
+        "mean_psi_w0": 0.3012,
+        "mean_psi_w3": 0.2146,
+        "mean_delta_psi": -0.0866,
+        "mean_delta_naive": -0.0311,
+        "mean_delta_pdet": -0.0794,
+        "n_genuine_loss_sites": 11,
+        "n_obs_failure_sites": 0
+      },
+      "SP06": {
+        "guild": "canopy_bird",
+        "conservation_weight": 1,
+        "mean_psi_w0": 0.7841,
+        "mean_psi_w3": 0.7296,
+        "mean_delta_psi": -0.0545,
+        "mean_delta_naive": -0.0467,
+        "mean_delta_pdet": -0.0624,
+        "n_genuine_loss_sites": 8,
+        "n_obs_failure_sites": 4
+      },
+      "SP07": {
+        "guild": "ground_mammal",
+        "conservation_weight": 4,
+        "mean_psi_w0": 0.35,
+        "mean_psi_w3": 0.2322,
+        "mean_delta_psi": -0.1178,
+        "mean_delta_naive": -0.0402,
+        "mean_delta_pdet": -0.0773,
+        "n_genuine_loss_sites": 18,
+        "n_obs_failure_sites": 0
+      },
+      "SP08": {
+        "guild": "amphibian",
+        "conservation_weight": 2,
+        "mean_psi_w0": 0.7813,
+        "mean_psi_w3": 0.7064,
+        "mean_delta_psi": -0.0749,
+        "mean_delta_naive": -0.0501,
+        "mean_delta_pdet": -0.0548,
+        "n_genuine_loss_sites": 12,
+        "n_obs_failure_sites": 5
+      },
+      "SP09": {
+        "guild": "nocturnal_mammal",
+        "conservation_weight": 3,
+        "mean_psi_w0": 0.3154,
+        "mean_psi_w3": 0.3083,
+        "mean_delta_psi": -0.007,
+        "mean_delta_naive": 0.0069,
+        "mean_delta_pdet": -0.053,
+        "n_genuine_loss_sites": 11,
+        "n_obs_failure_sites": 1
+      },
+      "SP10": {
+        "guild": "understory_bird",
+        "conservation_weight": 1,
+        "mean_psi_w0": 0.6869,
+        "mean_psi_w3": 0.7106,
+        "mean_delta_psi": 0.0237,
+        "mean_delta_naive": -0.031,
+        "mean_delta_pdet": -0.0762,
+        "n_genuine_loss_sites": 8,
+        "n_obs_failure_sites": 6
+      }
+    }
+  },
+  "optimization_all_120_sites": {
+    "solver": "scipy.optimize.milp (exact global optimum)",
+    "pool": "ALL_120_sites",
+    "validation": {
+      "feasible": true,
+      "total_cost": 30,
+      "budget": 30,
+      "budget_remaining": 0,
+      "selected_count": 25,
+      "duplicate_sites": 0,
+      "region_counts": {
+        "NORTH": 13,
+        "CENTRAL": 6,
+        "SOUTH": 6
+      },
+      "all_regions_meet_min": true
+    },
+    "optimized_total_utility": 215.5204,
+    "optimized_total_info_gain": 344.7333,
+    "optimized_total_loss_risk": 133.3645,
+    "naive_baseline": {
+      "selected_count": 9,
+      "total_cost": 30,
+      "total_utility": 94.3149
+    },
+    "utility_gain_over_naive": 121.2054,
+    "utility_gain_pct": 128.51
+  },
+  "optimization_blind_60_only": {
+    "solver": "scipy.optimize.milp (exact global optimum)",
+    "pool": "BLIND_only",
+    "validation": {
+      "feasible": true,
+      "total_cost": 30,
+      "budget": 30,
+      "budget_remaining": 0,
+      "selected_count": 20,
+      "duplicate_sites": 0,
+      "region_counts": {
+        "NORTH": 9,
+        "CENTRAL": 4,
+        "SOUTH": 7
+      },
+      "all_regions_meet_min": true
+    },
+    "optimized_total_utility": 171.7225,
+    "optimized_total_info_gain": 262.3211,
+    "optimized_total_loss_risk": 121.5494,
+    "naive_baseline": {
+      "selected_count": 11,
+      "total_cost": 30,
+      "total_utility": 108.5054
+    },
+    "utility_gain_over_naive": 63.2171,
+    "utility_gain_pct": 58.26
+  },
+  "adaption_ghost": {
+    "dataset_validation": {
+      "total_rows": 110,
+      "unique_prompts": 110,
+      "duplicate_prompts": 0,
+      "blind_site_leakage_count": 0,
+      "all_cal_only": true,
+      "label_origin": "heuristic_rule_priority_not_expert_verified",
+      "by_scenario": {
+        "present_despite_zero_det": 10,
+        "genuine_occupancy_decline": 10,
+        "low_survey_effort": 10,
+        "noisy_acoustics": 10,
+        "camera_obstruction": 10,
+        "firmware_shift": 10,
+        "conflicting_detectors": 10,
+        "missing_observations": 10,
+        "habitat_change": 10,
+        "high_uncertainty_site": 10,
+        "field_verification_priority": 10
+      },
+      "by_priority": {
+        "high": 50,
+        "medium": 60
+      }
+    },
+    "local_baseline_not_adaption_trained": {
+      "model_origin": "local_baseline_not_adaption_trained",
+      "adaption_autoscientist_trained": false,
+      "cv_scheme": "StratifiedKFold(n_splits=5, seed=42)",
+      "sample_count": 110,
+      "accuracy": 0.9,
+      "macro_f1": 0.8969,
+      "classes": [
+        "high",
+        "medium"
+      ]
+    },
+    "cloud_status": {
+      "cloud_executed": false,
+      "reason": "ADAPTION_API_KEY is not configured in environment.",
+      "client_status": {
+        "sdk_installed": true,
+        "api_key_configured": false,
+        "estimate_only_default": true,
+        "training_method": "instruction",
+        "ready_for_cloud_calls": false
+      },
+      "next_command": "$env:ADAPTION_API_KEY='pt_live_...'; python experiments/run_phase4_adaption.py --execute-cloud --estimate-only"
+    }
+  }
+}

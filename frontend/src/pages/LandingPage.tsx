@@ -866,6 +866,7 @@ export function LandingPage() {
               videoSrc={videoIfAvailable('/videos/portal-forest.mp4')}
               posterSrc="/assets/portal-understory.jpg"
               grade="portal"
+              loading="lazy"
               alt="Glowing clearing deep within misty rainforest"
             />
           </motion.div>

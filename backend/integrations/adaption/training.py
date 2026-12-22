@@ -13,12 +13,12 @@ from pathlib import Path
 from typing import Any
 
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import make_pipeline
 
 from backend.integrations.adaption.client import EchoTraceAdaptionClient
+from backend.utils.sklearn_compat import make_logistic_regression
 
 
 def run_cloud_adaption_pipeline(
@@ -43,7 +43,7 @@ def run_cloud_adaption_pipeline(
             "client_status": status,
             "next_command": (
                 "$env:ADAPTION_API_KEY='pt_live_...'; "
-                "python experiments/run_phase4_adaption.py --execute-cloud --estimate-only"
+                "python scripts/validation/run_phase4_adaption.py --execute-cloud --estimate-only"
             ),
         }
 
@@ -81,7 +81,7 @@ def train_local_reasoning_priority_baseline(rows: list[dict[str, Any]], seed: in
     for tr_i, te_i in skf.split(prompts, labels):
         pipe = make_pipeline(
             TfidfVectorizer(ngram_range=(1, 2), max_features=1200),
-            LogisticRegression(C=2.0, class_weight="balanced", max_iter=1000),
+            make_logistic_regression(c_val=2.0, class_weight="balanced", max_iter=1000),
         )
         pipe.fit([prompts[i] for i in tr_i], [labels[i] for i in tr_i])
         preds.extend(pipe.predict([prompts[i] for i in te_i]))

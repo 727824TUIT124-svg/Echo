@@ -1,0 +1,181 @@
+{
+  "parsing_reconciliation": {
+    "reported_detection": {
+      "raw_missing": 4799,
+      "bool_strings_parsed": 213,
+      "invalid_coerced_to_na": 0,
+      "final_missing_after_dedup": 4702
+    },
+    "model_score": {
+      "raw_missing": 5184,
+      "percent_strings_parsed": 263,
+      "invalid_coerced_to_na": 0,
+      "out_of_range_clipped_raw": 200,
+      "final_missing_after_dedup": 5078
+    },
+    "event_count": {
+      "raw_missing": 4788,
+      "negative_clipped_raw": 138,
+      "final_missing_after_dedup": 4695
+    }
+  },
+  "duration_flags": {
+    "surveys_zero_effort": 519,
+    "surveys_invalid_duration": 91,
+    "surveys_invalid_and_zero_overlap": 76,
+    "surveys_unique_affected_any": 534,
+    "detector_missing_rows": 4702,
+    "score_missing_rows": 5078,
+    "event_missing_rows": 4695,
+    "informative_observations": 52141,
+    "uninformative_observations": 5459,
+    "blind_rows_with_ref_label": 0
+  },
+  "detector_score_dependence": {
+    "n_rows": 25820,
+    "pearson_r": 0.8451,
+    "roc_auc_det_from_score": 0.9968
+  },
+  "occupancy_cv_fixed_parsing": {
+    "best_model": "bayesian_detection_corrected",
+    "models": {
+      "naive_any_detection": {
+        "brier": 0.2449,
+        "log_loss": 0.9672,
+        "ece": 0.2321,
+        "roc_auc": 0.744,
+        "precision": 0.676,
+        "recall": 0.9271
+      },
+      "naive_detection_rate": {
+        "brier": 0.289,
+        "log_loss": 1.1833,
+        "ece": 0.3417,
+        "roc_auc": 0.89,
+        "precision": 1.0,
+        "recall": 0.093
+      },
+      "ecological_prior_only": {
+        "brier": 0.2143,
+        "log_loss": 0.623,
+        "ece": 0.0371,
+        "roc_auc": 0.7236,
+        "precision": 0.6771,
+        "recall": 0.6505
+      },
+      "bayesian_detection_corrected": {
+        "brier": 0.0978,
+        "log_loss": 0.3136,
+        "ece": 0.0132,
+        "roc_auc": 0.9379,
+        "precision": 0.8837,
+        "recall": 0.834,
+        "brier_95ci": [
+          0.0896,
+          0.106
+        ],
+        "roc_auc_95ci": [
+          0.9283,
+          0.9471
+        ]
+      },
+      "bayesian_score_enhanced": {
+        "brier": 0.0974,
+        "log_loss": 0.3152,
+        "ece": 0.0295,
+        "roc_auc": 0.9397,
+        "precision": 0.8885,
+        "recall": 0.8282,
+        "brier_95ci": [
+          0.0884,
+          0.1066
+        ],
+        "roc_auc_95ci": [
+          0.9298,
+          0.9485
+        ]
+      }
+    }
+  },
+  "milp_baselines": {
+    "milp_exact": {
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "mip_gap": 0.0,
+      "n_sites": 25,
+      "total_cost": 30,
+      "total_utility": 215.5204
+    },
+    "quota_greedy_utility_per_cost": {
+      "n_sites": 25,
+      "total_cost": 30,
+      "total_utility": 215.5204,
+      "gap_vs_milp_pct": 0.0
+    },
+    "quota_greedy_total_utility": {
+      "n_sites": 9,
+      "total_cost": 30,
+      "total_utility": 104.9737,
+      "gap_vs_milp_pct": 51.293
+    },
+    "random_feasible_500": {
+      "feasible_trials": 500,
+      "mean": 84.2177,
+      "std": 12.8657,
+      "min": 50.2526,
+      "max": 128.0325
+    }
+  },
+  "adaption_dataset_audit": {
+    "total_rows": 110,
+    "unique_prompts": 110,
+    "duplicate_prompts": 0,
+    "blind_site_leakage_count": 0,
+    "all_cal_only": true,
+    "label_origin": "heuristic_rule_priority_not_expert_verified",
+    "by_scenario": {
+      "present_despite_zero_det": 10,
+      "genuine_occupancy_decline": 10,
+      "low_survey_effort": 10,
+      "noisy_acoustics": 10,
+      "camera_obstruction": 10,
+      "firmware_shift": 10,
+      "conflicting_detectors": 10,
+      "missing_observations": 10,
+      "habitat_change": 10,
+      "high_uncertainty_site": 10,
+      "field_verification_priority": 10
+    },
+    "by_priority": {
+      "high": 50,
+      "medium": 60
+    }
+  },
+  "reasoning_evaluation": {
+    "rule_based_adapter": {
+      "model_origin": "offline_statistical_rules",
+      "schema_valid_rate": 1.0,
+      "mean_latency_ms": 0.0131,
+      "unsupported_claim_rate": 0.0
+    },
+    "local_tfidf_baseline": {
+      "model_origin": "local_baseline_not_adaption_trained",
+      "site_grouped_5fold_cv": {
+        "accuracy": 0.8,
+        "macro_f1": 0.7976,
+        "n_eval": 110,
+        "total_cv_ms": 180.1
+      },
+      "scenario_held_out_logo_cv": {
+        "accuracy": 0.7182,
+        "macro_f1": 0.7113,
+        "n_eval": 110,
+        "total_cv_ms": 361.8
+      }
+    },
+    "adaption_cloud_model": {
+      "status": "NOT_EXECUTED",
+      "reason": "ADAPTION_API_KEY not configured in environment."
+    }
+  }
+}
