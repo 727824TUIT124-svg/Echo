@@ -6,3 +6,4 @@ Pillow
 onnxruntime
 streamlit
 matplotlib
+adaption

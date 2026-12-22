@@ -28,6 +28,13 @@ EchoTrace ships three exploratory baseline open-set classifiers built with class
 - **Key Failure Mode**: Extreme session-level distribution shift — `AdenomeraAndre` test recording shifted L2=`7.89` (cosine `0.679`) and scored `0/372`.
 - **Validated Open-Set Upgrade**: Ledoit-Wolf Mahalanobis distance achieved **`0.8913` mean LOSO AUROC** (vs. `0.8465` cosine) and **`0.7479 [0.7172, 0.7793]`** held-out AUROC with **`0.4181 [0.3598, 0.4835]` PR-AUC (≈2× MSP)**.
 
+## Phase 4 Additions (Mission 02: Beyond The Canopy)
+- **Hybrid Z-Score OOD (MSP + Ledoit-Wolf Mahalanobis):** Image AUROC **`0.8406`** / PR-AUC **`0.9393`**; Audio PR-AUC **`0.9530`**; Frog Mahalanobis (L2-standardized) AUROC **`0.8868`** / PR-AUC **`0.7525`**.
+- **Two-Stage Acoustic Noise Pre-Gate:** `96.88%` accuracy, `1.0000` AUROC on ESC-50 fold 5; `1/40` unknown fauna falsely suppressed.
+- **Clustering (`HDBSCAN_min2`):** Audio eval purity **`0.9750`** (vs. `0.3393` DBSCAN); Image unknown-only purity **`1.0000`** with `25%` noise (vs. `40%` DBSCAN).
+- **Adaption AI SDK (`adaption 0.21.0`):** Integrated in `backend/integrations/adaption/` (dataset optimizer + 108 validated synthetic reasoning records + AutoScientist launcher). Live cloud training requires `ADAPTION_API_KEY` (`cloud_executed: false` in this session).
+- **No external field data** and **no paired real wildlife audio+image benchmark** are bundled.
+
 ## Attribution
 - ESC-50 (Karol J. Piczak, CC BY-NC) · UCI Anuran Calls MFCCs (Juan G. Colonna et al., CC BY 4.0) · Caltech Camera Traps (Beery, Van Horn & Perona, CDLA Permissive) · YAMNet ONNX & DINOv2 Small ONNX.
 

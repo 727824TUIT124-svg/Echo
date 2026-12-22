@@ -1,0 +1,87 @@
+{
+  "dataset_optimization": {
+    "before": {
+      "row_count": 378,
+      "by_modality": {
+        "audio": 72,
+        "image": 56,
+        "frog_features": 250
+      },
+      "unique_labels": 17,
+      "missing_fields": {
+        "site": 322,
+        "timestamp": 322,
+        "confidence": 0,
+        "distance": 0
+      }
+    },
+    "after": {
+      "row_count": 378,
+      "duplicates_removed": 0,
+      "invalid_rows_dropped": 0,
+      "unique_labels": 17,
+      "by_status": {
+        "unfamiliar_review": 269,
+        "ambiguous": 6,
+        "noise": 17,
+        "known": 83,
+        "empty_frame": 3
+      },
+      "imbalance_ratio_max_to_min": 62.5,
+      "mean_metadata_completeness": 0.659,
+      "records_flagged_missing_metadata": 322
+    },
+    "provenance_preserved": true,
+    "original_files_modified": false
+  },
+  "synthetic_validation": {
+    "total_rows": 108,
+    "valid": true,
+    "error_count": 0,
+    "errors_sample": [],
+    "by_scenario": {
+      "known_species": 12,
+      "unfamiliar_biological": 12,
+      "environmental_noise": 12,
+      "ambiguous_acoustic": 12,
+      "conflicting_multimodal": 12,
+      "missing_visual": 12,
+      "missing_acoustic": 12,
+      "uncertain_classification": 12,
+      "ecological_plausibility": 12
+    },
+    "by_priority": {
+      "low": 24,
+      "high": 24,
+      "medium": 60
+    },
+    "all_labeled_synthetic": true,
+    "zero_held_out_test_leakage": true
+  },
+  "local_reasoning_baseline": {
+    "model_origin": "local_baseline_not_adaption_trained",
+    "adaption_autoscientist_trained": false,
+    "cv_scheme": "StratifiedKFold(n_splits=5, seed=42)",
+    "sample_count": 108,
+    "accuracy": 0.8889,
+    "macro_f1": 0.8586,
+    "classes": [
+      "high",
+      "low",
+      "medium"
+    ]
+  },
+  "adaption_cloud_status": {
+    "cloud_executed": false,
+    "reason": "ADAPTION_API_KEY is not configured in environment.",
+    "client_status": {
+      "sdk_installed": true,
+      "api_key_configured": false,
+      "estimate_only_default": true,
+      "training_method": "instruction",
+      "ready_for_cloud_calls": false
+    },
+    "next_command": "$env:ADAPTION_API_KEY='pt_live_...'; python experiments/run_phase4_adaption.py --execute-cloud --estimate-only"
+  },
+  "scientific_honesty_note": "Adaption SDK (adaption 0.21.0) is installed and integrated in backend/integrations/adaption/. Live AutoScientist cloud fine-tuning requires ADAPTION_API_KEY and is NOT claimed unless cloud_executed=True with a verified autoscientist_run_id."
+}
