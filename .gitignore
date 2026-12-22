@@ -1,0 +1,33 @@
+# Python bytecode & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# External ONNX encoder weights (downloaded separately & SHA-256 verified)
+*.onnx
+*.part
+
+# Raw optional downloaded datasets
+clips/
+photos/
+labels.zip
+frogs.zip
+
+# Frontend dependencies & local build artifacts
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# IDE & OS clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs & temporary files
+*.log
+.env
+.env.*

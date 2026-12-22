@@ -1,0 +1,19 @@
+{
+  "task": "image",
+  "proxy": 40,
+  "train": 48,
+  "validation": 16,
+  "test_known": 16,
+  "test_unfamiliar": 40,
+  "held_out": [
+    "opossum",
+    "skunk"
+  ],
+  "closed_macro_f1": 0.7222222222222222,
+  "distance_auroc": 0.7140625,
+  "confidence_auroc": 0.771875,
+  "distance_unfamiliar_flagged": 2,
+  "distance_known_flagged": 0,
+  "confidence_unfamiliar_flagged": 38,
+  "confidence_known_flagged": 10
+}
