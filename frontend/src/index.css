@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-app: #080C0B;
+  --bg-sidebar: #0B100F;
+  --bg-surface: #101715;
+  --bg-elevated: #151E1B;
+  --border-subtle: #24312C;
+  --emerald: #34D399;
+  --cyan: #22D3EE;
+  --amber: #FBBF24;
+  --red: #F87171;
+  --text-primary: #F3F7F5;
+  --text-secondary: #93A49C;
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  margin: 0;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #080C0B;
+}
+::-webkit-scrollbar-thumb {
+  background: #24312C;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #33463E;
+}
+
+/* Leaflet container dark theme integration */
+.leaflet-container {
+  background: #0B100F;
+  font-family: var(--font-sans);
+}

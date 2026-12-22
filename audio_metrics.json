@@ -1,0 +1,19 @@
+{
+  "task": "audio",
+  "proxy": 0,
+  "train": 96,
+  "validation": 32,
+  "test_known": 32,
+  "test_unfamiliar": 40,
+  "held_out": [
+    "cat",
+    "crow"
+  ],
+  "closed_macro_f1": 0.9305555555555556,
+  "distance_auroc": 0.7796875,
+  "confidence_auroc": 0.953125,
+  "distance_unfamiliar_flagged": 14,
+  "distance_known_flagged": 2,
+  "confidence_unfamiliar_flagged": 29,
+  "confidence_known_flagged": 2
+}

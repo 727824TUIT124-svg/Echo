@@ -1,0 +1,19 @@
+{
+  "task": "frog",
+  "proxy": 0,
+  "train": 4780,
+  "validation": 826,
+  "test_known": 1327,
+  "test_unfamiliar": 262,
+  "held_out": [
+    "OsteocephalusOophagus",
+    "ScinaxRuber"
+  ],
+  "closed_macro_f1": 0.4943904967881676,
+  "distance_auroc": 0.5665623543894568,
+  "confidence_auroc": 0.6727163952438204,
+  "distance_unfamiliar_flagged": 154,
+  "distance_known_flagged": 505,
+  "confidence_unfamiliar_flagged": 80,
+  "confidence_known_flagged": 348
+}
