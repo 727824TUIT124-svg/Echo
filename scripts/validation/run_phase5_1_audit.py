@@ -218,13 +218,14 @@ def main() -> None:
         oof_bin[te_i], _ = _bayesian_update(cal.iloc[te_i], te_obs, psi0, use_score_llr=False)
         oof_score[te_i], _ = _bayesian_update(cal.iloc[te_i], te_obs, psi0, use_score_llr=True, llr_weight=0.30)
 
+    info_mask = cal["naive_any_det"].notna().to_numpy()
     plot_calibration_curves(
-        y_cal,
+        y_cal[info_mask],
         {
-            "Naive Any Det": cal["naive_any_det"].astype(float).to_numpy() * 0.95 + 0.025,
-            "Prior Only": oof_prior,
-            "Bayesian Det-Corrected": oof_bin,
-            "Bayesian + Score (double-count)": oof_score,
+            "Naive Any Det (informative)": cal.loc[info_mask, "naive_any_det"].astype(float).to_numpy() * 0.95 + 0.025,
+            "Prior Only": oof_prior[info_mask],
+            "Bayesian Det-Corrected": oof_bin[info_mask],
+            "Bayesian + Score (double-count)": oof_score[info_mask],
         },
         OUT_DIR / "occupancy_calibration.png",
     )

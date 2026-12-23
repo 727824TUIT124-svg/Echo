@@ -72,6 +72,11 @@ class TestGhostPopulationPipeline(unittest.TestCase):
         self.assertLess(models["bayesian_detection_corrected"]["log_loss"], models["naive_any_detection"]["log_loss"])
         self.assertGreater(models["bayesian_detection_corrected"]["roc_auc"], models["naive_any_detection"]["roc_auc"])
         self.assertGreater(models["bayesian_detection_corrected"]["roc_auc"], 0.90)
+        # Verify site-cluster bootstrap metadata is explicitly recorded
+        boot = models["bayesian_detection_corrected"]["roc_auc_bootstrap"]
+        self.assertEqual(boot["resampling_unit"], "site_cluster")
+        self.assertEqual(boot["n_clusters"], 60)
+        self.assertGreater(boot["n_valid_boot"], 0)
 
         # Verify exported BLIND_SITE_PREDICTIONS.csv has zero occupied column & exactly 60*10*4 = 2400 rows
         blind_csv = ROOT_DIR / "experiments" / "ghost_population" / "BLIND_SITE_PREDICTIONS.csv"
@@ -85,11 +90,14 @@ class TestGhostPopulationPipeline(unittest.TestCase):
     def test_trends_uncertainty_and_milp_constraints(self):
         occ = fit_and_predict_occupancy(self.clean.observations)
         pu = quantify_uncertainty(occ.predictions_all)
-        self.assertTrue(((pu["psi_ci_low"] >= 0.0) & (pu["psi_ci_high"] <= 1.0)).all())
-        self.assertTrue((pu["psi_ci_high"] >= pu["psi_ci_low"]).all())
+        self.assertTrue(((pu["psi_spread_low"] >= 0.0) & (pu["psi_spread_high"] <= 1.0)).all())
+        self.assertTrue((pu["psi_spread_high"] >= pu["psi_spread_low"]).all())
+        self.assertTrue((pu["uncertainty_interval_method"] == "heuristic_ensemble_spread_not_calibrated_ci").all())
 
         trends, summary = analyze_temporal_trends(pu)
         self.assertEqual(summary["total_site_species_pairs"], 1200)
+        self.assertIn("loss_risk_score", trends.columns)
+        self.assertNotIn("loss_probability", trends.columns)
         self.assertIn("likely_genuine_local_loss", summary["overall_trend_counts"])
 
         sel, rep = optimize_verification_sites(trends, budget=30, min_per_region=2)
@@ -99,6 +107,8 @@ class TestGhostPopulationPipeline(unittest.TestCase):
         self.assertEqual(check["duplicate_sites"], 0)
         self.assertTrue(check["all_regions_meet_min"])
         self.assertGreater(rep["optimized_total_utility"], rep["naive_baseline"]["total_utility"])
+        self.assertIn("weight_sensitivity", rep)
+        self.assertIn("random_feasible_200", rep["baselines"])
 
         # CAL-only Adaption dataset must contain zero BLIND sites
         rows, val = build_cal_ghost_reasoning_dataset(pu, trends, self.clean.observations, self.clean.cal_sites, max_per_scenario=4)

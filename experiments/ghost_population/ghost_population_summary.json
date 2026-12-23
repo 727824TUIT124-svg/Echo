@@ -187,6 +187,7 @@
       "duplicates": "Retained most-complete row (fewest nulls) with deterministic key sort tie-break.",
       "durations": "Clipped active_minutes to [0, scheduled_minutes]; zero/negative flagged as zero_effort (uninformative).",
       "missing_detections": "Explicitly retained as NaN with detector_missing=1; NEVER imputed as absence.",
+      "preprocessing_isolation": "Covariate imputation deferred to fold-specific SimpleImputer(strategy='median', add_indicator=True) inside sklearn Pipelines; zero CAL/BLIND cross-split distribution leakage.",
       "blind_isolation": "Verified 0 BLIND rows carry reference_occupancy labels."
     }
   },
@@ -194,20 +195,20 @@
     "true_detection_p_y1_given_z1": {
       "n_surveys": 12995,
       "base_rate": 0.2559,
-      "brier": 0.169,
-      "log_loss": 0.5141,
-      "ece": 0.0136,
-      "roc_auc": 0.7108,
-      "mean_pred": 0.2576
+      "brier": 0.1693,
+      "log_loss": 0.5147,
+      "ece": 0.0133,
+      "roc_auc": 0.7099,
+      "mean_pred": 0.2574
     },
     "false_positive_p_y1_given_z0": {
       "n_surveys": 13140,
       "base_rate": 0.0524,
-      "brier": 0.049,
-      "log_loss": 0.1998,
-      "ece": 0.0008,
-      "roc_auc": 0.6319,
-      "mean_pred": 0.0528
+      "brier": 0.0491,
+      "log_loss": 0.2005,
+      "ece": 0.0017,
+      "roc_auc": 0.6276,
+      "mean_pred": 0.0525
     },
     "bias_by_wave_on_occupied_cal": {
       "W0": {
@@ -215,47 +216,47 @@
         "mean_p_det_hat": 0.2877,
         "mean_active_min": 113.4,
         "mean_noise": 0.333,
-        "mean_obstruction": 0.407
+        "mean_obstruction": 0.408
       },
       "W1": {
         "observed_det_rate": 0.2498,
-        "mean_p_det_hat": 0.2497,
+        "mean_p_det_hat": 0.2498,
         "mean_active_min": 113.82,
         "mean_noise": 0.347,
         "mean_obstruction": 0.401
       },
       "W2": {
         "observed_det_rate": 0.2618,
-        "mean_p_det_hat": 0.2619,
+        "mean_p_det_hat": 0.2618,
         "mean_active_min": 86.24,
         "mean_noise": 0.398,
-        "mean_obstruction": 0.435
+        "mean_obstruction": 0.436
       },
       "W3": {
         "observed_det_rate": 0.2195,
-        "mean_p_det_hat": 0.2197,
+        "mean_p_det_hat": 0.2196,
         "mean_active_min": 87.45,
         "mean_noise": 0.413,
-        "mean_obstruction": 0.424
+        "mean_obstruction": 0.425
       }
     },
     "bias_by_firmware_on_occupied_cal": {
       "F1": {
         "n": 9440,
         "observed_det_rate": 0.2424,
-        "mean_p_det_hat": 0.2425
+        "mean_p_det_hat": 0.2424
       },
       "F2": {
         "n": 3555,
         "observed_det_rate": 0.292,
-        "mean_p_det_hat": 0.2918
+        "mean_p_det_hat": 0.2921
       }
     },
     "bias_by_modality_on_occupied_cal": {
       "audio": {
         "n": 6450,
         "observed_det_rate": 0.314,
-        "mean_p_det_hat": 0.3138
+        "mean_p_det_hat": 0.3139
       },
       "camera": {
         "n": 6545,
@@ -268,116 +269,176 @@
     "best_model": "bayesian_detection_corrected",
     "models": {
       "naive_any_detection": {
-        "brier": 0.2449,
-        "log_loss": 0.9672,
-        "ece": 0.2321,
-        "roc_auc": 0.744,
-        "precision": 0.676,
-        "recall": 0.9271
+        "brier": 0.2429,
+        "log_loss": 0.9595,
+        "ece": 0.23,
+        "roc_auc": 0.746,
+        "precision": 0.6788,
+        "recall": 0.9246,
+        "n_evaluated": 2400,
+        "n_uninformative_excluded": 0
       },
       "naive_detection_rate": {
-        "brier": 0.289,
-        "log_loss": 1.1833,
-        "ece": 0.3417,
-        "roc_auc": 0.89,
+        "brier": 0.292,
+        "log_loss": 1.205,
+        "ece": 0.3446,
+        "roc_auc": 0.8883,
         "precision": 1.0,
-        "recall": 0.093
+        "recall": 0.0863,
+        "n_evaluated": 2400,
+        "n_uninformative_excluded": 0
       },
       "ecological_prior_only": {
-        "brier": 0.2143,
-        "log_loss": 0.623,
-        "ece": 0.0371,
-        "roc_auc": 0.7236,
-        "precision": 0.6771,
-        "recall": 0.6505
+        "brier": 0.2127,
+        "log_loss": 0.6159,
+        "ece": 0.0365,
+        "roc_auc": 0.7259,
+        "precision": 0.6787,
+        "recall": 0.6463,
+        "n_evaluated": 2400
       },
       "bayesian_detection_corrected": {
-        "brier": 0.0978,
-        "log_loss": 0.3136,
-        "ece": 0.0132,
-        "roc_auc": 0.9379,
-        "precision": 0.8837,
+        "brier": 0.0975,
+        "log_loss": 0.3131,
+        "ece": 0.0148,
+        "roc_auc": 0.9377,
+        "precision": 0.8852,
         "recall": 0.834,
+        "n_evaluated": 2400,
         "brier_95ci": [
-          0.0896,
-          0.106
+          0.0899,
+          0.1055
         ],
         "roc_auc_95ci": [
-          0.9283,
-          0.9471
-        ]
+          0.9274,
+          0.9462
+        ],
+        "brier_bootstrap": {
+          "ci_95": [
+            0.0899,
+            0.1055
+          ],
+          "resampling_unit": "site_cluster",
+          "n_clusters": 60,
+          "n_boot": 500,
+          "n_valid_boot": 500,
+          "skipped_single_class": 0,
+          "seed": 42
+        },
+        "roc_auc_bootstrap": {
+          "ci_95": [
+            0.9274,
+            0.9462
+          ],
+          "resampling_unit": "site_cluster",
+          "n_clusters": 60,
+          "n_boot": 500,
+          "n_valid_boot": 500,
+          "skipped_single_class": 0,
+          "seed": 42
+        }
       },
       "bayesian_score_enhanced": {
-        "brier": 0.0974,
-        "log_loss": 0.3152,
-        "ece": 0.0295,
-        "roc_auc": 0.9397,
-        "precision": 0.8885,
-        "recall": 0.8282,
+        "brier": 0.0972,
+        "log_loss": 0.3147,
+        "ece": 0.032,
+        "roc_auc": 0.9398,
+        "precision": 0.8876,
+        "recall": 0.8273,
+        "n_evaluated": 2400,
         "brier_95ci": [
-          0.0884,
-          0.1066
+          0.0896,
+          0.1049
         ],
         "roc_auc_95ci": [
-          0.9298,
-          0.9485
-        ]
+          0.9305,
+          0.9479
+        ],
+        "brier_bootstrap": {
+          "ci_95": [
+            0.0896,
+            0.1049
+          ],
+          "resampling_unit": "site_cluster",
+          "n_clusters": 60,
+          "n_boot": 500,
+          "n_valid_boot": 500,
+          "skipped_single_class": 0,
+          "seed": 42
+        },
+        "roc_auc_bootstrap": {
+          "ci_95": [
+            0.9305,
+            0.9479
+          ],
+          "resampling_unit": "site_cluster",
+          "n_clusters": 60,
+          "n_boot": 500,
+          "n_valid_boot": 500,
+          "skipped_single_class": 0,
+          "seed": 42
+        }
       }
     }
   },
   "temporal_trends": {
     "total_site_species_pairs": 1200,
+    "comparable_wave_pairs": 1200,
+    "insufficient_observation_pairs": 0,
+    "loss_risk_method": "heuristic_marginal_product_not_transition_prob",
     "overall_trend_counts": {
-      "stable_or_increasing": 565,
-      "uncertain_requires_investigation": 254,
-      "habitat_associated_decline": 233,
-      "likely_genuine_local_loss": 130,
-      "possible_observation_failure": 18
+      "stable_or_increasing": 562,
+      "uncertain_requires_investigation": 256,
+      "habitat_associated_decline": 222,
+      "likely_genuine_local_loss": 144,
+      "possible_observation_failure": 16
     },
     "by_region": {
       "CENTRAL": {
-        "mean_psi_w0": 0.5498,
-        "mean_psi_w3": 0.4172,
-        "mean_delta_psi": -0.1326,
-        "mean_delta_naive": -0.0531,
-        "mean_delta_pdet": -0.0712,
-        "mean_delta_canopy": -0.1706,
+        "mean_psi_w0": 0.5518,
+        "mean_psi_w3": 0.4189,
+        "mean_delta_psi": -0.1329,
+        "mean_delta_naive": -0.0553,
+        "mean_delta_pdet": -0.0719,
+        "mean_delta_canopy": -0.1718,
+        "n_comparable_pairs": 400,
         "trend_counts": {
-          "stable_or_increasing": 190,
-          "habitat_associated_decline": 106,
-          "uncertain_requires_investigation": 69,
-          "likely_genuine_local_loss": 30,
-          "possible_observation_failure": 5
+          "stable_or_increasing": 185,
+          "habitat_associated_decline": 95,
+          "uncertain_requires_investigation": 74,
+          "likely_genuine_local_loss": 40,
+          "possible_observation_failure": 6
         }
       },
       "NORTH": {
-        "mean_psi_w0": 0.5164,
-        "mean_psi_w3": 0.4444,
-        "mean_delta_psi": -0.072,
-        "mean_delta_naive": -0.0742,
-        "mean_delta_pdet": -0.1317,
-        "mean_delta_canopy": -0.1073,
+        "mean_psi_w0": 0.5151,
+        "mean_psi_w3": 0.4437,
+        "mean_delta_psi": -0.0714,
+        "mean_delta_naive": -0.0713,
+        "mean_delta_pdet": -0.1315,
+        "mean_delta_canopy": -0.1095,
+        "n_comparable_pairs": 400,
         "trend_counts": {
-          "stable_or_increasing": 129,
-          "uncertain_requires_investigation": 122,
-          "habitat_associated_decline": 89,
-          "likely_genuine_local_loss": 48,
-          "possible_observation_failure": 12
+          "stable_or_increasing": 131,
+          "uncertain_requires_investigation": 119,
+          "habitat_associated_decline": 88,
+          "likely_genuine_local_loss": 52,
+          "possible_observation_failure": 10
         }
       },
       "SOUTH": {
-        "mean_psi_w0": 0.542,
-        "mean_psi_w3": 0.515,
-        "mean_delta_psi": -0.027,
-        "mean_delta_naive": 0.0205,
-        "mean_delta_pdet": 0.014,
+        "mean_psi_w0": 0.5424,
+        "mean_psi_w3": 0.5084,
+        "mean_delta_psi": -0.034,
+        "mean_delta_naive": 0.0244,
+        "mean_delta_pdet": 0.0152,
         "mean_delta_canopy": -0.0112,
+        "n_comparable_pairs": 400,
         "trend_counts": {
           "stable_or_increasing": 246,
           "uncertain_requires_investigation": 63,
           "likely_genuine_local_loss": 52,
-          "habitat_associated_decline": 38,
-          "possible_observation_failure": 1
+          "habitat_associated_decline": 39
         }
       }
     },
@@ -385,117 +446,140 @@
       "SP01": {
         "guild": "canopy_bird",
         "conservation_weight": 3,
-        "mean_psi_w0": 0.4133,
-        "mean_psi_w3": 0.2246,
-        "mean_delta_psi": -0.1887,
-        "mean_delta_naive": -0.0483,
-        "mean_delta_pdet": -0.059,
-        "n_genuine_loss_sites": 14,
-        "n_obs_failure_sites": 0
+        "mean_psi_w0": 0.4148,
+        "mean_psi_w3": 0.2218,
+        "mean_delta_psi": -0.1929,
+        "mean_delta_naive": -0.0484,
+        "mean_delta_pdet": -0.0586,
+        "n_comparable_pairs": 120,
+        "n_genuine_loss_sites": 16,
+        "n_obs_failure_sites": 0,
+        "n_insufficient_obs_sites": 0
       },
       "SP02": {
         "guild": "ground_mammal",
         "conservation_weight": 1,
-        "mean_psi_w0": 0.6862,
-        "mean_psi_w3": 0.5644,
-        "mean_delta_psi": -0.1219,
-        "mean_delta_naive": -0.0597,
-        "mean_delta_pdet": -0.0573,
-        "n_genuine_loss_sites": 18,
-        "n_obs_failure_sites": 2
+        "mean_psi_w0": 0.6852,
+        "mean_psi_w3": 0.5634,
+        "mean_delta_psi": -0.1218,
+        "mean_delta_naive": -0.0573,
+        "mean_delta_pdet": -0.0571,
+        "n_comparable_pairs": 120,
+        "n_genuine_loss_sites": 20,
+        "n_obs_failure_sites": 2,
+        "n_insufficient_obs_sites": 0
       },
       "SP03": {
         "guild": "amphibian",
         "conservation_weight": 2,
-        "mean_psi_w0": 0.5928,
-        "mean_psi_w3": 0.3618,
-        "mean_delta_psi": -0.2309,
-        "mean_delta_naive": -0.0797,
-        "mean_delta_pdet": -0.0649,
-        "n_genuine_loss_sites": 21,
-        "n_obs_failure_sites": 0
+        "mean_psi_w0": 0.5941,
+        "mean_psi_w3": 0.36,
+        "mean_delta_psi": -0.234,
+        "mean_delta_naive": -0.0757,
+        "mean_delta_pdet": -0.0646,
+        "n_comparable_pairs": 120,
+        "n_genuine_loss_sites": 22,
+        "n_obs_failure_sites": 0,
+        "n_insufficient_obs_sites": 0
       },
       "SP04": {
         "guild": "nocturnal_mammal",
         "conservation_weight": 4,
-        "mean_psi_w0": 0.4495,
-        "mean_psi_w3": 0.536,
-        "mean_delta_psi": 0.0865,
-        "mean_delta_naive": 0.024,
-        "mean_delta_pdet": -0.0454,
-        "n_genuine_loss_sites": 9,
-        "n_obs_failure_sites": 0
+        "mean_psi_w0": 0.4516,
+        "mean_psi_w3": 0.5345,
+        "mean_delta_psi": 0.0829,
+        "mean_delta_naive": 0.0263,
+        "mean_delta_pdet": -0.0449,
+        "n_comparable_pairs": 120,
+        "n_genuine_loss_sites": 10,
+        "n_obs_failure_sites": 1,
+        "n_insufficient_obs_sites": 0
       },
       "SP05": {
         "guild": "understory_bird",
         "conservation_weight": 2,
-        "mean_psi_w0": 0.3012,
-        "mean_psi_w3": 0.2146,
-        "mean_delta_psi": -0.0866,
-        "mean_delta_naive": -0.0311,
-        "mean_delta_pdet": -0.0794,
-        "n_genuine_loss_sites": 11,
-        "n_obs_failure_sites": 0
+        "mean_psi_w0": 0.2998,
+        "mean_psi_w3": 0.214,
+        "mean_delta_psi": -0.0858,
+        "mean_delta_naive": -0.0322,
+        "mean_delta_pdet": -0.0792,
+        "n_comparable_pairs": 120,
+        "n_genuine_loss_sites": 12,
+        "n_obs_failure_sites": 0,
+        "n_insufficient_obs_sites": 0
       },
       "SP06": {
         "guild": "canopy_bird",
         "conservation_weight": 1,
-        "mean_psi_w0": 0.7841,
-        "mean_psi_w3": 0.7296,
-        "mean_delta_psi": -0.0545,
-        "mean_delta_naive": -0.0467,
-        "mean_delta_pdet": -0.0624,
+        "mean_psi_w0": 0.7865,
+        "mean_psi_w3": 0.7271,
+        "mean_delta_psi": -0.0594,
+        "mean_delta_naive": -0.0381,
+        "mean_delta_pdet": -0.0622,
+        "n_comparable_pairs": 120,
         "n_genuine_loss_sites": 8,
-        "n_obs_failure_sites": 4
+        "n_obs_failure_sites": 4,
+        "n_insufficient_obs_sites": 0
       },
       "SP07": {
         "guild": "ground_mammal",
         "conservation_weight": 4,
-        "mean_psi_w0": 0.35,
-        "mean_psi_w3": 0.2322,
-        "mean_delta_psi": -0.1178,
+        "mean_psi_w0": 0.3485,
+        "mean_psi_w3": 0.2329,
+        "mean_delta_psi": -0.1156,
         "mean_delta_naive": -0.0402,
-        "mean_delta_pdet": -0.0773,
-        "n_genuine_loss_sites": 18,
-        "n_obs_failure_sites": 0
+        "mean_delta_pdet": -0.0772,
+        "n_comparable_pairs": 120,
+        "n_genuine_loss_sites": 19,
+        "n_obs_failure_sites": 0,
+        "n_insufficient_obs_sites": 0
       },
       "SP08": {
         "guild": "amphibian",
         "conservation_weight": 2,
-        "mean_psi_w0": 0.7813,
-        "mean_psi_w3": 0.7064,
-        "mean_delta_psi": -0.0749,
-        "mean_delta_naive": -0.0501,
-        "mean_delta_pdet": -0.0548,
-        "n_genuine_loss_sites": 12,
-        "n_obs_failure_sites": 5
+        "mean_psi_w0": 0.7795,
+        "mean_psi_w3": 0.705,
+        "mean_delta_psi": -0.0744,
+        "mean_delta_naive": -0.0522,
+        "mean_delta_pdet": -0.0545,
+        "n_comparable_pairs": 120,
+        "n_genuine_loss_sites": 15,
+        "n_obs_failure_sites": 4,
+        "n_insufficient_obs_sites": 0
       },
       "SP09": {
         "guild": "nocturnal_mammal",
         "conservation_weight": 3,
-        "mean_psi_w0": 0.3154,
-        "mean_psi_w3": 0.3083,
-        "mean_delta_psi": -0.007,
-        "mean_delta_naive": 0.0069,
-        "mean_delta_pdet": -0.053,
-        "n_genuine_loss_sites": 11,
-        "n_obs_failure_sites": 1
+        "mean_psi_w0": 0.3155,
+        "mean_psi_w3": 0.3067,
+        "mean_delta_psi": -0.0088,
+        "mean_delta_naive": 0.0068,
+        "mean_delta_pdet": -0.0525,
+        "n_comparable_pairs": 120,
+        "n_genuine_loss_sites": 12,
+        "n_obs_failure_sites": 1,
+        "n_insufficient_obs_sites": 0
       },
       "SP10": {
         "guild": "understory_bird",
         "conservation_weight": 1,
-        "mean_psi_w0": 0.6869,
-        "mean_psi_w3": 0.7106,
-        "mean_delta_psi": 0.0237,
-        "mean_delta_naive": -0.031,
-        "mean_delta_pdet": -0.0762,
-        "n_genuine_loss_sites": 8,
-        "n_obs_failure_sites": 6
+        "mean_psi_w0": 0.6888,
+        "mean_psi_w3": 0.7047,
+        "mean_delta_psi": 0.0159,
+        "mean_delta_naive": -0.0298,
+        "mean_delta_pdet": -0.076,
+        "n_comparable_pairs": 120,
+        "n_genuine_loss_sites": 10,
+        "n_obs_failure_sites": 4,
+        "n_insufficient_obs_sites": 0
       }
     }
   },
   "optimization_all_120_sites": {
-    "solver": "scipy.optimize.milp (exact global optimum)",
+    "solver": "scipy.optimize.milp (HiGHS; global optimum for heuristic surrogate utility ONLY)",
+    "objective_note": "Weights (0.45 info, 0.40 loss_risk_score, 0.15 obs_failure_risk) are heuristic stakeholder weights, not proven ecological optimality.",
+    "solver_status": 0,
+    "mip_gap": 0.0,
     "pool": "ALL_120_sites",
     "validation": {
       "feasible": true,
@@ -505,25 +589,89 @@
       "selected_count": 25,
       "duplicate_sites": 0,
       "region_counts": {
-        "NORTH": 13,
+        "NORTH": 11,
         "CENTRAL": 6,
-        "SOUTH": 6
+        "SOUTH": 8
       },
       "all_regions_meet_min": true
     },
-    "optimized_total_utility": 215.5204,
-    "optimized_total_info_gain": 344.7333,
-    "optimized_total_loss_risk": 133.3645,
+    "optimized_total_utility": 216.2472,
+    "optimized_total_info_gain": 352.7291,
+    "optimized_total_loss_risk": 127.3791,
     "naive_baseline": {
       "selected_count": 9,
       "total_cost": 30,
-      "total_utility": 94.3149
+      "total_utility": 89.9367
     },
-    "utility_gain_over_naive": 121.2054,
-    "utility_gain_pct": 128.51
+    "baselines": {
+      "quota_greedy_loss_risk": {
+        "selected_count": 9,
+        "total_cost": 30,
+        "total_utility": 89.9367
+      },
+      "quota_greedy_utility_per_cost": {
+        "selected_count": 25,
+        "total_cost": 30,
+        "total_utility": 216.2472
+      },
+      "random_feasible_200": {
+        "n_feasible_trials": 200,
+        "mean_utility": 84.5567,
+        "std_utility": 14.481,
+        "max_utility": 137.5078,
+        "seed": 42
+      }
+    },
+    "weight_sensitivity": {
+      "equal_weights": {
+        "weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "selected_count": 24,
+        "jaccard_overlap_with_default": 0.75,
+        "shared_sites": 21
+      },
+      "info_heavy": {
+        "weights": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "selected_count": 25,
+        "jaccard_overlap_with_default": 0.8519,
+        "shared_sites": 23
+      },
+      "loss_heavy": {
+        "weights": [
+          0.2,
+          0.7,
+          0.1
+        ],
+        "selected_count": 25,
+        "jaccard_overlap_with_default": 0.7241,
+        "shared_sites": 21
+      },
+      "obs_failure_heavy": {
+        "weights": [
+          0.25,
+          0.25,
+          0.5
+        ],
+        "selected_count": 24,
+        "jaccard_overlap_with_default": 0.75,
+        "shared_sites": 21
+      }
+    },
+    "utility_gain_over_naive": 126.3105,
+    "utility_gain_pct": 140.44
   },
   "optimization_blind_60_only": {
-    "solver": "scipy.optimize.milp (exact global optimum)",
+    "solver": "scipy.optimize.milp (HiGHS; global optimum for heuristic surrogate utility ONLY)",
+    "objective_note": "Weights (0.45 info, 0.40 loss_risk_score, 0.15 obs_failure_risk) are heuristic stakeholder weights, not proven ecological optimality.",
+    "solver_status": 0,
+    "mip_gap": 0.0,
     "pool": "BLIND_only",
     "validation": {
       "feasible": true,
@@ -539,16 +687,77 @@
       },
       "all_regions_meet_min": true
     },
-    "optimized_total_utility": 171.7225,
-    "optimized_total_info_gain": 262.3211,
-    "optimized_total_loss_risk": 121.5494,
+    "optimized_total_utility": 170.3739,
+    "optimized_total_info_gain": 259.4601,
+    "optimized_total_loss_risk": 120.72,
     "naive_baseline": {
-      "selected_count": 11,
+      "selected_count": 8,
       "total_cost": 30,
-      "total_utility": 108.5054
+      "total_utility": 76.6352
     },
-    "utility_gain_over_naive": 63.2171,
-    "utility_gain_pct": 58.26
+    "baselines": {
+      "quota_greedy_loss_risk": {
+        "selected_count": 8,
+        "total_cost": 30,
+        "total_utility": 76.6352
+      },
+      "quota_greedy_utility_per_cost": {
+        "selected_count": 21,
+        "total_cost": 30,
+        "total_utility": 169.8307
+      },
+      "random_feasible_200": {
+        "n_feasible_trials": 200,
+        "mean_utility": 85.1605,
+        "std_utility": 12.3553,
+        "max_utility": 118.4438,
+        "seed": 42
+      }
+    },
+    "weight_sensitivity": {
+      "equal_weights": {
+        "weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "selected_count": 20,
+        "jaccard_overlap_with_default": 0.8182,
+        "shared_sites": 18
+      },
+      "info_heavy": {
+        "weights": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "selected_count": 20,
+        "jaccard_overlap_with_default": 0.9048,
+        "shared_sites": 19
+      },
+      "loss_heavy": {
+        "weights": [
+          0.2,
+          0.7,
+          0.1
+        ],
+        "selected_count": 20,
+        "jaccard_overlap_with_default": 0.8182,
+        "shared_sites": 18
+      },
+      "obs_failure_heavy": {
+        "weights": [
+          0.25,
+          0.25,
+          0.5
+        ],
+        "selected_count": 20,
+        "jaccard_overlap_with_default": 0.8182,
+        "shared_sites": 18
+      }
+    },
+    "utility_gain_over_naive": 93.7387,
+    "utility_gain_pct": 122.32
   },
   "adaption_ghost": {
     "dataset_validation": {
@@ -579,14 +788,20 @@
     "local_baseline_not_adaption_trained": {
       "model_origin": "local_baseline_not_adaption_trained",
       "adaption_autoscientist_trained": false,
-      "cv_scheme": "StratifiedKFold(n_splits=5, seed=42)",
+      "cv_scheme": "GroupKFold(n_splits=5, groups=site_id)",
+      "group_leakage_prevented": true,
       "sample_count": 110,
-      "accuracy": 0.9,
-      "macro_f1": 0.8969,
+      "accuracy": 0.7909,
+      "macro_f1": 0.7888,
       "classes": [
         "high",
         "medium"
-      ]
+      ],
+      "scenario_held_out_logo_cv": {
+        "n_eval": 110,
+        "accuracy": 0.7455,
+        "macro_f1": 0.7424
+      }
     },
     "cloud_status": {
       "cloud_executed": false,
@@ -598,7 +813,7 @@
         "training_method": "instruction",
         "ready_for_cloud_calls": false
       },
-      "next_command": "$env:ADAPTION_API_KEY='pt_live_...'; python experiments/run_phase4_adaption.py --execute-cloud --estimate-only"
+      "next_command": "$env:ADAPTION_API_KEY='pt_live_...'; python scripts/validation/run_phase4_adaption.py --execute-cloud --estimate-only"
     }
   }
 }

@@ -183,10 +183,10 @@ def build_cal_ghost_reasoning_dataset(
     )
     # 11. Field verification prioritization
     add_rows(
-        cal_t.sort_values("loss_probability", ascending=False),
+        cal_t.sort_values("loss_risk_score", ascending=False),
         "field_verification_priority",
-        "Elevated weighted risk of undetected local species loss.",
-        "Prioritized jointly on expected information gain, loss risk, and audit cost.",
+        "Elevated weighted heuristic risk score for undetected local species decline.",
+        "Prioritized jointly on expected information gain, heuristic loss risk score, and audit cost.",
         "Verify within the 30-unit regional budget constraint (>=2 sites/region).",
         "high", "allocate_field_verification_unit",
     )

@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 from scipy.special import expit, logit
 from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
 from sklearn.metrics import brier_score_loss, log_loss, precision_score, recall_score, roc_auc_score
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
@@ -50,10 +51,22 @@ PRIOR_CAT = ["region", "species_id", "guild", "wave"]
 
 
 def _build_prior_pipeline(c_val: float = 0.8) -> Pipeline:
+    num_pipe = Pipeline(
+        [
+            ("imputer", SimpleImputer(strategy="median", add_indicator=True)),
+            ("scaler", StandardScaler()),
+        ]
+    )
+    cat_pipe = Pipeline(
+        [
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("onehot", OneHotEncoder(handle_unknown="ignore")),
+        ]
+    )
     pre = ColumnTransformer(
         transformers=[
-            ("num", StandardScaler(), PRIOR_NUM),
-            ("cat", OneHotEncoder(handle_unknown="ignore"), PRIOR_CAT),
+            ("num", num_pipe, PRIOR_NUM),
+            ("cat", cat_pipe, PRIOR_CAT),
         ]
     )
     return Pipeline([("pre", pre), ("clf", make_logistic_regression(c_val=c_val, max_iter=1000))])
@@ -64,9 +77,26 @@ def _build_score_llr_model():
 
 
 def _aggregate_site_species_wave_table(obs: pd.DataFrame) -> pd.DataFrame:
-    """One row per (site_id, species_id, wave) carrying site/habitat/species covariates & naive stats."""
+    """One row per (site_id, species_id, wave) carrying site/habitat/species covariates & naive stats.
+
+    IMPORTANT:
+    - `n_det_pos` counts positive detections ONLY among informative observations (`is_informative == 1`).
+    - Zero-effort or missing-detector observations NEVER contaminate `naive_det_rate` or `naive_any_det`.
+    - When `n_informative == 0`, `n_det_pos`, `naive_det_rate`, and `naive_any_det` remain `NaN`
+      (never converted to confirmed absence 0).
+    """
+    work = obs.copy()
+    is_inf = work["is_informative"] == 1
+    work["_inf_det_pos"] = np.where(is_inf, work["reported_detection"].fillna(0.0).astype(float), np.nan)
+    work["_inf_score"] = np.where(is_inf, work["model_score"], np.nan)
+    work["_inf_event"] = np.where(is_inf, work["event_count"], np.nan)
+
+    def _sum_if_any(s: pd.Series) -> float:
+        valid = s.dropna()
+        return float(valid.sum()) if len(valid) > 0 else float("nan")
+
     grp = (
-        obs.groupby(["site_id", "species_id", "wave"], as_index=False)
+        work.groupby(["site_id", "species_id", "wave"], as_index=False)
         .agg(
             region=("region", "first"),
             split=("split", "first"),
@@ -97,19 +127,20 @@ def _aggregate_site_species_wave_table(obs: pd.DataFrame) -> pd.DataFrame:
             mean_noise=("noise_index", "mean"),
             mean_obstruction=("obstruction_index", "mean"),
             mean_rain=("rain_index", "mean"),
-            n_det_pos=("reported_detection", lambda x: float(np.nansum(x))),
-            mean_score=("model_score", "mean"),
-            max_score=("model_score", "max"),
-            sum_event_count=("event_count", lambda x: float(np.nansum(x))),
+            n_det_pos=("_inf_det_pos", _sum_if_any),
+            mean_score=("_inf_score", "mean"),
+            max_score=("_inf_score", "max"),
+            sum_event_count=("_inf_event", _sum_if_any),
             occupied=("occupied", "first"),
         )
     )
+    has_info = grp["n_informative"] > 0
     grp["naive_det_rate"] = np.where(
-        grp["n_informative"] > 0,
+        has_info,
         grp["n_det_pos"] / np.maximum(1, grp["n_informative"]),
         np.nan,
     )
-    grp["naive_any_det"] = (grp["n_det_pos"] > 0).astype(int)
+    grp["naive_any_det"] = np.where(has_info, (grp["n_det_pos"] > 0).astype(float), np.nan)
     return grp
 
 
@@ -159,17 +190,55 @@ def _eval_binary(y_true: np.ndarray, probs: np.ndarray, thr: float = 0.5) -> dic
     }
 
 
-def _bootstrap_metric_ci(y_true: np.ndarray, probs: np.ndarray, fn, n_boot: int = 500, seed: int = 42) -> list[float]:
+def site_cluster_bootstrap_ci(
+    y_true: np.ndarray,
+    probs: np.ndarray,
+    groups: np.ndarray,
+    fn,
+    *,
+    n_boot: int = 500,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Cluster bootstrap resampling COMPLETE sites with replacement.
+
+    Preserves within-site correlation across all species and waves belonging to a site.
+    Single-class bootstrap draws are skipped and counted transparently.
+    """
     rng = np.random.default_rng(seed)
-    n = len(y_true)
-    vals = []
+    unique_groups = np.unique(groups)
+    n_clusters = len(unique_groups)
+    group_indices = [np.flatnonzero(groups == g) for g in unique_groups]
+    clipped = np.clip(probs, 1e-6, 1.0 - 1e-6)
+    vals: list[float] = []
+    skipped_single_class = 0
     for _ in range(n_boot):
-        idx = rng.integers(0, n, size=n)
-        if len(np.unique(y_true[idx])) < 2:
+        picked = rng.integers(0, n_clusters, size=n_clusters)
+        idx = np.concatenate([group_indices[i] for i in picked])
+        yb = y_true[idx]
+        if len(np.unique(yb)) < 2:
+            skipped_single_class += 1
             continue
-        vals.append(float(fn(y_true[idx], np.clip(probs[idx], 1e-6, 1.0 - 1e-6))))
+        vals.append(float(fn(yb, clipped[idx])))
+    if not vals:
+        return {
+            "ci_95": None,
+            "resampling_unit": "site_cluster",
+            "n_clusters": int(n_clusters),
+            "n_boot": int(n_boot),
+            "n_valid_boot": 0,
+            "skipped_single_class": int(skipped_single_class),
+            "seed": int(seed),
+        }
     lo, hi = np.percentile(vals, [2.5, 97.5])
-    return [round(float(lo), 4), round(float(hi), 4)]
+    return {
+        "ci_95": [round(float(lo), 4), round(float(hi), 4)],
+        "resampling_unit": "site_cluster",
+        "n_clusters": int(n_clusters),
+        "n_boot": int(n_boot),
+        "n_valid_boot": int(len(vals)),
+        "skipped_single_class": int(skipped_single_class),
+        "seed": int(seed),
+    }
 
 
 @dataclass
@@ -187,8 +256,8 @@ def fit_and_predict_occupancy(obs: pd.DataFrame) -> OccupancyResult:
     y_cal = cal_ssw["occupied"].astype(int).to_numpy()
 
     gkf = GroupKFold(n_splits=5)
-    oof_naive_rate = cal_ssw["naive_det_rate"].fillna(0.0).to_numpy()
-    oof_naive_any = cal_ssw["naive_any_det"].astype(float).to_numpy()
+    oof_naive_rate = cal_ssw["naive_det_rate"].to_numpy(dtype=np.float64)
+    oof_naive_any = cal_ssw["naive_any_det"].to_numpy(dtype=np.float64)
     oof_prior = np.zeros(len(cal_ssw), dtype=np.float64)
     oof_bayes_bin = np.zeros(len(cal_ssw), dtype=np.float64)
     oof_bayes_score = np.zeros(len(cal_ssw), dtype=np.float64)
@@ -251,20 +320,46 @@ def fit_and_predict_occupancy(obs: pd.DataFrame) -> OccupancyResult:
             }
         )
 
-    # Compare all 4 models on identical out-of-fold CAL predictions
+    # Evaluate naive baselines strictly on rows WITH informative observations (no fillna(0.0)!)
+    info_mask = np.isfinite(oof_naive_rate) & np.isfinite(oof_naive_any)
+    n_uninf_cal = int((~info_mask).sum())
+
+    brier_boot_bin = site_cluster_bootstrap_ci(y_cal, oof_bayes_bin, cal_sites_arr, brier_score_loss)
+    auc_boot_bin = site_cluster_bootstrap_ci(y_cal, oof_bayes_bin, cal_sites_arr, roc_auc_score)
+    brier_boot_sc = site_cluster_bootstrap_ci(y_cal, oof_bayes_score, cal_sites_arr, brier_score_loss)
+    auc_boot_sc = site_cluster_bootstrap_ci(y_cal, oof_bayes_score, cal_sites_arr, roc_auc_score)
+
+    # Compare all models on out-of-fold CAL predictions (informative subset transparently noted for naive baselines)
     cv_comp = {
-        "naive_any_detection": _eval_binary(y_cal, oof_naive_any * 0.95 + 0.025),
-        "naive_detection_rate": _eval_binary(y_cal, oof_naive_rate),
-        "ecological_prior_only": _eval_binary(y_cal, oof_prior),
+        "naive_any_detection": {
+            **_eval_binary(y_cal[info_mask], oof_naive_any[info_mask] * 0.95 + 0.025),
+            "n_evaluated": int(info_mask.sum()),
+            "n_uninformative_excluded": n_uninf_cal,
+        },
+        "naive_detection_rate": {
+            **_eval_binary(y_cal[info_mask], oof_naive_rate[info_mask]),
+            "n_evaluated": int(info_mask.sum()),
+            "n_uninformative_excluded": n_uninf_cal,
+        },
+        "ecological_prior_only": {
+            **_eval_binary(y_cal, oof_prior),
+            "n_evaluated": int(len(y_cal)),
+        },
         "bayesian_detection_corrected": {
             **_eval_binary(y_cal, oof_bayes_bin),
-            "brier_95ci": _bootstrap_metric_ci(y_cal, oof_bayes_bin, brier_score_loss),
-            "roc_auc_95ci": _bootstrap_metric_ci(y_cal, oof_bayes_bin, roc_auc_score),
+            "n_evaluated": int(len(y_cal)),
+            "brier_95ci": brier_boot_bin["ci_95"],
+            "roc_auc_95ci": auc_boot_bin["ci_95"],
+            "brier_bootstrap": brier_boot_bin,
+            "roc_auc_bootstrap": auc_boot_bin,
         },
         "bayesian_score_enhanced": {
             **_eval_binary(y_cal, oof_bayes_score),
-            "brier_95ci": _bootstrap_metric_ci(y_cal, oof_bayes_score, brier_score_loss),
-            "roc_auc_95ci": _bootstrap_metric_ci(y_cal, oof_bayes_score, roc_auc_score),
+            "n_evaluated": int(len(y_cal)),
+            "brier_95ci": brier_boot_sc["ci_95"],
+            "roc_auc_95ci": auc_boot_sc["ci_95"],
+            "brier_bootstrap": brier_boot_sc,
+            "roc_auc_bootstrap": auc_boot_sc,
         },
     }
 

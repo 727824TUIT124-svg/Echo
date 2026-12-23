@@ -10,6 +10,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
 from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
@@ -35,10 +36,22 @@ CAT_FEATURES = ["modality", "firmware", "time_of_day", "wave"]
 
 
 def _build_detection_pipeline(c_val: float = 1.0) -> Pipeline:
+    num_pipe = Pipeline(
+        [
+            ("imputer", SimpleImputer(strategy="median", add_indicator=True)),
+            ("scaler", StandardScaler()),
+        ]
+    )
+    cat_pipe = Pipeline(
+        [
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("onehot", OneHotEncoder(handle_unknown="ignore")),
+        ]
+    )
     pre = ColumnTransformer(
         transformers=[
-            ("num", StandardScaler(), NUM_FEATURES),
-            ("cat", OneHotEncoder(handle_unknown="ignore"), CAT_FEATURES),
+            ("num", num_pipe, NUM_FEATURES),
+            ("cat", cat_pipe, CAT_FEATURES),
         ]
     )
     return Pipeline([("pre", pre), ("clf", make_logistic_regression(c_val=c_val, max_iter=1000))])

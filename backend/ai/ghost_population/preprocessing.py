@@ -83,15 +83,12 @@ def clean_ghost_bundle(raw: RawGhostBundle) -> CleanGhostBundle:
     )
     hab_dups_resolved = int(len(raw.habitat) - len(hab))
 
-    # Flag missing habitat covariates BEFORE imputing using region+wave medians (unsupervised!)
+    # Flag missing habitat covariates and preserve NaN for fold-specific imputation (ZERO cross-split leakage!)
     hab = hab.merge(sites[["site_id", "region", "initial_canopy"]], on="site_id", how="left")
-    hab["habitat_any_missing"] = hab[hab_cols].isna().any(axis=1).astype(int)
     for col in hab_cols:
         hab[col] = pd.to_numeric(hab[col], errors="coerce")
-        med_rw = hab.groupby(["region", "wave"])[col].transform("median")
-        med_w = hab.groupby("wave")[col].transform("median")
-        hab[col] = hab[col].fillna(med_rw).fillna(med_w).fillna(hab[col].median())
-    # Wave-0 deltas relative to baseline site habitat
+    hab["habitat_any_missing"] = hab[hab_cols].isna().any(axis=1).astype(int)
+    # Wave-0 deltas relative to baseline site habitat (stays NaN if W0 or current wave is missing)
     w0_hab = hab[hab["wave"] == "W0"][["site_id", *hab_cols]].rename(
         columns={c: f"{c}_w0" for c in hab_cols}
     )
@@ -134,17 +131,13 @@ def clean_ghost_bundle(raw: RawGhostBundle) -> CleanGhostBundle:
     surv["active_minutes_raw"] = am
     surv["active_minutes"] = am.clip(lower=0.0, upper=surv["scheduled_minutes"])
     surv["zero_effort"] = ((surv["active_minutes"] == 0.0) | (surv["active_minutes"].isna())).astype(int)
-    # Impute missing covariate indices with modality+wave medians (unsupervised) and flag missingness
+    # Preserve missingness indicators and keep NaN for fold-specific imputation inside sklearn Pipelines!
     for col in ("noise_index", "obstruction_index", "rain_index"):
         surv[f"{col}_missing"] = surv[col].isna().astype(int)
         surv[col] = pd.to_numeric(surv[col], errors="coerce")
-        med_mw = surv.groupby(["modality", "wave"])[col].transform("median")
-        surv[col] = surv[col].fillna(med_mw).fillna(surv[col].median())
-    surv["active_minutes_imputed"] = surv["active_minutes"].fillna(
-        surv.groupby("modality")["active_minutes"].transform("median")
-    )
-    surv["effort_ratio"] = (surv["active_minutes_imputed"] / surv["scheduled_minutes"]).clip(0.0, 1.0)
-    surv["log_active_min"] = np.log1p(surv["active_minutes_imputed"].clip(lower=0.0))
+    surv["active_minutes_imputed"] = surv["active_minutes"]  # raw clipped; fold imputer handles NaN
+    surv["effort_ratio"] = (surv["active_minutes"] / surv["scheduled_minutes"]).clip(0.0, 1.0)
+    surv["log_active_min"] = np.log1p(surv["active_minutes"].clip(lower=0.0))
 
     # 5. Detector outputs: parse string booleans & percentages BEFORE numeric coercion!
     det = raw.detector_outputs.copy()
@@ -282,6 +275,7 @@ def clean_ghost_bundle(raw: RawGhostBundle) -> CleanGhostBundle:
             "duplicates": "Retained most-complete row (fewest nulls) with deterministic key sort tie-break.",
             "durations": "Clipped active_minutes to [0, scheduled_minutes]; zero/negative flagged as zero_effort (uninformative).",
             "missing_detections": "Explicitly retained as NaN with detector_missing=1; NEVER imputed as absence.",
+            "preprocessing_isolation": "Covariate imputation deferred to fold-specific SimpleImputer(strategy='median', add_indicator=True) inside sklearn Pipelines; zero CAL/BLIND cross-split distribution leakage.",
             "blind_isolation": "Verified 0 BLIND rows carry reference_occupancy labels.",
         },
     }

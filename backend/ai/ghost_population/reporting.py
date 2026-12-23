@@ -28,7 +28,8 @@ def export_ghost_outputs(
         "n_surveys", "n_informative", "n_missing_det", "n_zero_effort",
         "mean_active_min", "mean_effort_ratio", "mean_noise", "mean_obstruction", "mean_rain",
         "naive_det_rate", "mean_p_det", "p_detect_at_least_once",
-        "psi_prior", "psi_corrected", "psi_ci_low", "psi_ci_high", "psi_entropy", "high_uncertainty",
+        "psi_prior", "psi_corrected", "psi_spread_low", "psi_spread_high",
+        "uncertainty_interval_method", "psi_entropy", "high_uncertainty",
     ]
     blind_df = (
         preds_u[~preds_u["is_cal"]][blind_cols]
