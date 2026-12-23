@@ -64,7 +64,15 @@ def main() -> None:
     export_jsonl(ghost_rows, ghost_jsonl)
 
     local_ghost_baseline = train_local_reasoning_priority_baseline(
-        [{"prompt": r["prompt"], "label_priority": r["priority"]} for r in ghost_rows],
+        [
+            {
+                "prompt": r["prompt"],
+                "label_priority": r["priority"],
+                "site_id": r["site_id"],
+                "scenario": r["scenario"],
+            }
+            for r in ghost_rows
+        ],
         seed=42,
     )
     adaption_client = EchoTraceAdaptionClient()

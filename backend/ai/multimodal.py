@@ -122,8 +122,11 @@ def fuse_multimodal_evidence(
     return {
         "fusion_strategy": fused_mode,
         "modalities_present": modalities_present,
-        "verified_same_event": verified_same_event,
+        "caller_asserted_same_event": bool(verified_same_event),
+        "verified_same_event": False,
         "paired_event_validated": False,
+        "fusion_score_is_calibrated_probability": False,
+        "confidence_semantics": "heuristic_priority_score_not_calibrated_probability",
         "final_status": final_status,
         "requires_expert_review": final_status in ("unfamiliar_biological", "ambiguous", "requires_expert_review"),
         "fused_confidence": round(fused_conf, 4),
@@ -133,8 +136,10 @@ def fuse_multimodal_evidence(
         "image_evidence": {"class": i_cls, "confidence": i_conf, "novelty": i_nov, "status": i_status} if image_result else None,
         "ecological_assessment": eco,
         "scientific_caveat": (
-            "Experimental multimodal fusion. No paired wildlife audio+image benchmark is bundled "
-            "with EchoTrace; supervised fusion improvement has NOT been independently validated. "
+            "Experimental multimodal fusion for evidence prioritization only. "
+            "No paired wildlife audio+image benchmark is bundled with EchoTrace; "
+            "caller_asserted_same_event cannot be verified and paired_event_validated is always False. "
+            "fused_confidence is a heuristic weighted score, NOT a calibrated species-presence probability. "
             "Unfamiliar biological flags require expert review and do not confirm new species."
         ),
     }

@@ -58,10 +58,31 @@ class ModelRegistry:
                 raise ModelUnavailableError(f"Classifier '{path.name}' is missing keys: {missing}")
             data = {k: np.array(archive[k], copy=True) for k in REQUIRED_MODEL_KEYS}
 
+        # Validate shapes, dimensions, finiteness, and strictly positive scaling parameters
+        n_classes = int(data["classes"].shape[0])
+        if data["center"].ndim != 1:
+            raise ModelUnavailableError(f"Classifier '{path.name}' invalid 'center' ndim={data['center'].ndim}.")
+        d = int(data["center"].shape[0])
+        if n_classes < 2 or d < 1:
+            raise ModelUnavailableError(f"Classifier '{path.name}' invalid shape: classes={n_classes}, dim={d}.")
+        if data["scale"].shape != (d,):
+            raise ModelUnavailableError(f"Classifier '{path.name}' 'scale' shape mismatch.")
+        if data["W"].shape != (n_classes, d) or data["b"].shape != (n_classes,):
+            raise ModelUnavailableError(f"Classifier '{path.name}' linear head shape mismatch.")
+        if data["centroids"].shape != (n_classes, d):
+            raise ModelUnavailableError(f"Classifier '{path.name}' centroids shape mismatch.")
+        for k in ("center", "scale", "W", "b", "centroids", "floor", "threshold", "margin"):
+            if not np.all(np.isfinite(data[k])):
+                raise ModelUnavailableError(f"Classifier '{path.name}' contains non-finite values in '{k}'.")
+        if not np.all(data["scale"] > 0.0):
+            raise ModelUnavailableError(f"Classifier '{path.name}' contains non-positive values in 'scale'.")
+
         self._classifier_status[task] = {
             "ready": True,
-            "classes": len(data["classes"]),
-            "feature_dim": int(data["center"].shape[0]),
+            "sha256": _sha256_file(path),
+            "classes": n_classes,
+            "feature_dim": d,
+            "validated": True,
             "floor": round(float(data["floor"]), 4),
             "threshold": round(float(data["threshold"]), 4),
             "margin": round(float(data["margin"]), 4),

@@ -66,7 +66,12 @@ def decide_batch(model: dict[str, np.ndarray], x: np.ndarray) -> list[dict[str, 
                 score_floor=floor,
                 threshold=threshold,
                 margin_threshold=margin_thr,
-                extra={"top_matches": _top_k_classes(model["classes"], prob_matrix[idx], k=3)},
+                extra={
+                    "top_matches": _top_k_classes(model["classes"], prob_matrix[idx], k=3),
+                    "novelty_method": "msp_centroid_margin",
+                    "inference_mode": "production_baseline_msp_centroid_margin",
+                    "is_experimental": False,
+                },
             )
         )
     return out

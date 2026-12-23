@@ -14,7 +14,7 @@ from typing import Any
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import accuracy_score, f1_score
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import GroupKFold, LeaveOneGroupOut, StratifiedKFold
 from sklearn.pipeline import make_pipeline
 
 from backend.integrations.adaption.client import EchoTraceAdaptionClient
@@ -72,27 +72,59 @@ def train_local_reasoning_priority_baseline(rows: list[dict[str, Any]], seed: in
     Train & evaluate a local TF-IDF + LogisticRegression baseline predicting
     investigation priority (`low` / `medium` / `high`) from grounded evidence prompts.
 
+    Uses site-grouped `GroupKFold(n_splits=5)` when `site_id` is present on rows to prevent
+    site-specific prompt leakage across folds, plus `LeaveOneGroupOut` by `scenario` when
+    multiple scenarios exist. Falls back to `StratifiedKFold` only if no grouping metadata exists.
+
     Explicitly tagged `local_baseline_not_adaption_trained`.
     """
     prompts = [r["prompt"] for r in rows]
     labels = [r["label_priority"] for r in rows]
-    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
-    preds, trues = [], []
-    for tr_i, te_i in skf.split(prompts, labels):
-        pipe = make_pipeline(
-            TfidfVectorizer(ngram_range=(1, 2), max_features=1200),
-            make_logistic_regression(c_val=2.0, class_weight="balanced", max_iter=1000),
-        )
-        pipe.fit([prompts[i] for i in tr_i], [labels[i] for i in tr_i])
-        preds.extend(pipe.predict([prompts[i] for i in te_i]))
-        trues.extend([labels[i] for i in te_i])
+    has_sites = all(r.get("site_id") for r in rows) and len({r["site_id"] for r in rows}) >= 5
+    has_scenarios = all(r.get("scenario") for r in rows) and len({r["scenario"] for r in rows}) >= 3
 
-    return {
+    def _run_cv(splitter, groups=None) -> dict[str, Any]:
+        preds, trues = [], []
+        for tr_i, te_i in splitter.split(prompts, labels, groups=groups):
+            if len({labels[i] for i in tr_i}) < 2:
+                continue
+            pipe = make_pipeline(
+                TfidfVectorizer(ngram_range=(1, 2), max_features=1200),
+                make_logistic_regression(c_val=2.0, class_weight="balanced", max_iter=1000),
+            )
+            pipe.fit([prompts[i] for i in tr_i], [labels[i] for i in tr_i])
+            preds.extend(pipe.predict([prompts[i] for i in te_i]))
+            trues.extend([labels[i] for i in te_i])
+        return {
+            "n_eval": len(trues),
+            "accuracy": round(float(accuracy_score(trues, preds)), 4),
+            "macro_f1": round(float(f1_score(trues, preds, average="macro")), 4),
+        }
+
+    if has_sites:
+        site_groups = [str(r["site_id"]) for r in rows]
+        primary = _run_cv(GroupKFold(n_splits=5), groups=site_groups)
+        cv_scheme = "GroupKFold(n_splits=5, groups=site_id)"
+    else:
+        primary = _run_cv(StratifiedKFold(n_splits=5, shuffle=True, random_state=seed))
+        cv_scheme = f"StratifiedKFold(n_splits=5, seed={seed}) [no site_id grouping available]"
+
+    scenario_cv = (
+        _run_cv(LeaveOneGroupOut(), groups=[str(r["scenario"]) for r in rows])
+        if has_scenarios
+        else None
+    )
+
+    out: dict[str, Any] = {
         "model_origin": "local_baseline_not_adaption_trained",
         "adaption_autoscientist_trained": False,
-        "cv_scheme": "StratifiedKFold(n_splits=5, seed=42)",
+        "cv_scheme": cv_scheme,
+        "group_leakage_prevented": bool(has_sites),
         "sample_count": len(rows),
-        "accuracy": round(float(accuracy_score(trues, preds)), 4),
-        "macro_f1": round(float(f1_score(trues, preds, average="macro")), 4),
+        "accuracy": primary["accuracy"],
+        "macro_f1": primary["macro_f1"],
         "classes": sorted(set(labels)),
     }
+    if scenario_cv is not None:
+        out["scenario_held_out_logo_cv"] = scenario_cv
+    return out
