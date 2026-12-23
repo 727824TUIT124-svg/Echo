@@ -89,14 +89,15 @@ python download_models.py
 - Two-stage acoustic noise-vs-fauna pre-gate (5-fold CV): **`0.9742 ± 0.0248` F1** (`1/40` unknown fauna suppressed).
 - DINOv2 4×4 patch occlusion consistency on sample bobcat frame: **horizontal-flip `r = 0.9937`**.
 
-### The Ghost Population (5-Fold Site-Grouped CAL CV — 100% Offline)
-- **Data Cleaning:** Resolved 12 habitat, 104 survey, and 1,037 detector duplicates; parsed **`213` string booleans** (`'true'`/`'false'`) and **`263` `%` strings**; clipped `200` out-of-range scores and `138` negative counts; reconciled `534` unique affected survey IDs (`91` invalid, `519` zero-effort, `76` overlap); `0` BLIND label leakage.
-- **Detection-Bias Model:** `P(y=1|z=1)` ECE **`0.0156`**, ROC-AUC `0.7108`; `P(y=1|z=0)` ECE **`0.0011`**.
+### The Ghost Population (5-Fold Site-Grouped CAL CV — Fold-Isolated, 100% Offline)
+- **Data Cleaning:** Resolved 12 habitat, 104 survey, and 1,037 detector duplicates; parsed **`213` string booleans** (`'true'`/`'false'`) and **`263` `%` strings**; clipped `200` out-of-range scores and `138` negative counts; reconciled `534` unique affected survey IDs (`91` invalid, `519` zero-effort, `76` overlap); `0` BLIND label leakage. Covariate imputation is deferred inside fold-specific `SimpleImputer(strategy="median", add_indicator=True)` pipelines.
+- **Detection-Bias Model:** `P(y=1|z=1)` ECE **`0.0133`**, Brier `0.1693`, ROC-AUC `0.7099`; `P(y=1|z=0)` ECE **`0.0017`**, Brier `0.0491`, ROC-AUC `0.6276`.
 - **Primary Occupancy Model (`bayesian_detection_corrected`, non-double-counted):**
-  - Brier **`0.0978 [0.0896, 0.1060]`** · LogLoss **`0.3136`** · ECE **`0.0132`** · ROC-AUC **`0.9379 [0.9283, 0.9471]`**
-  - (vs. naive any-detection Brier `0.2449`, LogLoss `0.9672`, ECE `0.2321`, ROC-AUC `0.7440`)
-- **Exact MILP Field-Verification Plan (`budget ≤ 30`, `≥ 2/region`):** HiGHS Optimal (`mip_gap = 0.0`), **`25` sites**, cost **`30/30`**, utility **`215.5204`** (vs. quota-greedy total-utility `104.97`, 500× random feasible mean `84.22 ± 12.87`).
-- Outputs stored in `experiments/ghost_population/` (`BLIND_SITE_PREDICTIONS.csv`, `FIELD_VERIFICATION_PLAN.csv`, `occupancy_calibration.png`, `ghost_population_summary.json`).
+  - Brier **`0.0975`** (site-cluster 95% CI `[0.0899, 0.1055]`, `n_clusters=60`, `n_valid_boot=500`) · LogLoss **`0.3131`** · ECE **`0.0148`** · ROC-AUC **`0.9377`** (site-cluster 95% CI `[0.9274, 0.9462]`)
+  - (vs. naive any-detection informative-only Brier `0.2429`, LogLoss `0.9595`, ECE `0.2300`, ROC-AUC `0.7460`, `n_uninformative_excluded=0`)
+  - Uncertainty bands (`psi_spread_low`/`psi_spread_high`) are explicitly labeled **heuristic ensemble-spread intervals** (not calibrated 95% CIs); `loss_risk_score` is a **heuristic marginal risk score** (not a calibrated transition probability).
+- **Exact MILP Field-Verification Plan (`budget ≤ 30`, `≥ 2/region`, heuristic weights `0.45/0.40/0.15`):** HiGHS Optimal (`mip_gap = 0.0`), ALL-120 **`25` sites**, cost **`30/30`**, utility **`216.2472`** (vs. quota-greedy loss-risk `89.9367`, quota-greedy `utility/cost` `216.2472`, 200× random feasible mean `84.5567 ± 14.4810`; weight-sensitivity Jaccard `0.7241–0.8519`).
+- Outputs stored in `experiments/ghost_population/` (`BLIND_SITE_PREDICTIONS.csv`, `FIELD_VERIFICATION_PLAN.csv`, `occupancy_calibration.png`, `ghost_population_summary.json`). See [`models_manifest.json`](models_manifest.json) for machine-readable hashes, shapes, and provenance.
 
 ---
 
@@ -113,8 +114,10 @@ python scripts/validation/run_phase5_ghost.py --execute-cloud
 
 ## Testing & Validation Scripts
 ```powershell
-# Run full automated suite (41 tests)
-python -m unittest backend.tests.test_backend backend.tests.test_phase3_ai backend.tests.test_phase4 backend.tests.test_ghost_population backend.tests.test_phase5_1 -v
+# Run full automated suite (51 tests, incl. final audit regressions & strict JSON validation)
+python -m unittest backend.tests.test_backend backend.tests.test_phase3_ai backend.tests.test_phase4 backend.tests.test_ghost_population backend.tests.test_phase5_1 backend.tests.test_final_audit -v
+
+# CI workflow runs automatically via .github/workflows/tests.yml on push/PR
 
 # Reproducible experiment & audit pipelines
 python scripts/validation/run_phase2.py

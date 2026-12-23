@@ -1,0 +1,88 @@
+name: EchoTrace Tests & Reproducibility CI
+
+on:
+  push:
+    branches: [main, final-audit-corrections]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-and-scientific-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Compile-check Python modules
+        run: |
+          python -m compileall -q backend api.py app.py scripts/validation download_models.py
+
+      - name: Validate strict JSON compliance (no NaN/Infinity)
+        run: |
+          python -c "
+          import json, pathlib
+          bad = []
+          for p in sorted(pathlib.Path('.').rglob('*.json')):
+              if any(x in p.parts for x in ('node_modules', '.git', 'dist', 'legacy')):
+                  continue
+              try:
+                  json.loads(p.read_text(encoding='utf-8'), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(f'non-standard JSON constant {c}')))
+              except Exception as exc:
+                  bad.append((str(p), str(exc)))
+          if bad:
+              for f, e in bad:
+                  print(f'INVALID JSON: {f} -> {e}')
+              raise SystemExit(1)
+          print('ALL JSON FILES STRICTLY VALID')
+          "
+
+      - name: Download & SHA-256 verify external ONNX encoders
+        run: python download_models.py
+
+      - name: Run full backend, AI, Ghost Population, and audit test suite
+        run: |
+          python -m unittest backend.tests.test_backend backend.tests.test_phase3_ai backend.tests.test_phase4 backend.tests.test_ghost_population backend.tests.test_phase5_1 backend.tests.test_final_audit -v
+
+      - name: Verify model manifest integrity
+        run: python scripts/validation/generate_model_manifest.py
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Clean install & production build
+        run: |
+          npm ci
+          npm run build
