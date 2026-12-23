@@ -1,0 +1,382 @@
+{
+  "schema_version": "1.0.0",
+  "api_framework": "Starlette (served via Uvicorn)",
+  "production_classifiers": {
+    "audio": {
+      "file": "audio_model.npz",
+      "role": "production_baseline",
+      "promoted": true,
+      "validation_method": "ESC-50 fold 5 untouched known test + held-out cat/crow unknown; outer 5-fold CV reported separately",
+      "novelty_method": "msp_centroid_margin",
+      "random_seed": null,
+      "provenance": {
+        "dataset": "ESC-50 (selected 10 categories, folds 1-3 train, 4 val, 5 test; cat & crow held out)",
+        "encoder": "YAMNet ONNX (1024-dim mean-pooled embeddings @ 16 kHz)",
+        "capability": "live_audio_inference"
+      },
+      "artifact": {
+        "sha256": "c6de1d984cfc8089f46fdb2d72f4642e0563d1e05ef00e473024b6d43450d752",
+        "bytes": 133829,
+        "keys": [
+          "W",
+          "b",
+          "center",
+          "centroids",
+          "classes",
+          "floor",
+          "margin",
+          "scale",
+          "threshold"
+        ],
+        "shapes": {
+          "W": [
+            8,
+            1024
+          ],
+          "b": [
+            8
+          ],
+          "center": [
+            1024
+          ],
+          "centroids": [
+            8,
+            1024
+          ],
+          "classes": [
+            8
+          ],
+          "floor": [],
+          "margin": [],
+          "scale": [
+            1024
+          ],
+          "threshold": []
+        },
+        "all_numeric_finite": true,
+        "scale_strictly_positive": true,
+        "classes": [
+          "cow",
+          "dog",
+          "engine",
+          "frog",
+          "rain",
+          "rooster",
+          "thunderstorm",
+          "wind"
+        ],
+        "floor": 0.433955,
+        "threshold": 0.4295,
+        "margin": 0.074361
+      }
+    },
+    "image": {
+      "file": "image_model.npz",
+      "role": "production_baseline",
+      "promoted": true,
+      "validation_method": "Original sequence-disjoint split (11/50 sites overlap!) + site-disjoint 5-fold CV reported separately",
+      "novelty_method": "msp_centroid_margin",
+      "random_seed": null,
+      "provenance": {
+        "dataset": "Caltech Camera Traps (1 image/sequence; squirrel & rabbit proxy val; opossum & skunk held out)",
+        "encoder": "DINOv2 Small ONNX (384-dim CLS embeddings, 224x224 bicubic)",
+        "capability": "live_image_inference"
+      },
+      "artifact": {
+        "sha256": "e320a4bb7012020f7a2d76399526664444b9de831f7c9239633b2029d90916f7",
+        "bytes": 27707,
+        "keys": [
+          "W",
+          "b",
+          "center",
+          "centroids",
+          "classes",
+          "floor",
+          "margin",
+          "scale",
+          "threshold"
+        ],
+        "shapes": {
+          "W": [
+            4,
+            384
+          ],
+          "b": [
+            4
+          ],
+          "center": [
+            384
+          ],
+          "centroids": [
+            4,
+            384
+          ],
+          "classes": [
+            4
+          ],
+          "floor": [],
+          "margin": [],
+          "scale": [
+            384
+          ],
+          "threshold": []
+        },
+        "all_numeric_finite": true,
+        "scale_strictly_positive": true,
+        "classes": [
+          "bobcat",
+          "coyote",
+          "empty",
+          "raccoon"
+        ],
+        "floor": 0.709397,
+        "threshold": 0.901226,
+        "margin": 0.057594
+      }
+    },
+    "frog": {
+      "file": "frog_model.npz",
+      "role": "production_baseline_tabular_only",
+      "promoted": true,
+      "validation_method": "UCI Anuran grouped by RecordID (1 recording/species in test; 22 ordered MFCC features only)",
+      "novelty_method": "msp_centroid_margin",
+      "random_seed": null,
+      "provenance": {
+        "dataset": "UCI Anuran Calls MFCCs (grouped by RecordID; ScinaxRuber & OsteocephalusOophagus held out)",
+        "encoder": "None \u2014 consumes 22 pre-extracted ordered MFCC features directly",
+        "capability": "tabular_feature_vector_only"
+      },
+      "artifact": {
+        "sha256": "e4fe8bfe19cf3b8b1529eaaa06f8019cf31f60d825d57efef0076a5c33cb277b",
+        "bytes": 5117,
+        "keys": [
+          "W",
+          "b",
+          "center",
+          "centroids",
+          "classes",
+          "floor",
+          "margin",
+          "scale",
+          "threshold"
+        ],
+        "shapes": {
+          "W": [
+            8,
+            22
+          ],
+          "b": [
+            8
+          ],
+          "center": [
+            22
+          ],
+          "centroids": [
+            8,
+            22
+          ],
+          "classes": [
+            8
+          ],
+          "floor": [],
+          "margin": [],
+          "scale": [
+            22
+          ],
+          "threshold": []
+        },
+        "all_numeric_finite": true,
+        "scale_strictly_positive": true,
+        "classes": [
+          "AdenomeraAndre",
+          "AdenomeraHylaedactylus",
+          "Ameeregatrivittata",
+          "HylaMinuta",
+          "HypsiboasCinerascens",
+          "HypsiboasCordobae",
+          "LeptodactylusFuscus",
+          "Rhinellagranulosa"
+        ],
+        "floor": 0.655838,
+        "threshold": 0.278057,
+        "margin": 0.179912
+      }
+    }
+  },
+  "experimental_candidates": {
+    "audio_candidate_v2": {
+      "file": "experiments/candidates/audio_model_candidate_v2.npz",
+      "role": "experimental_candidate",
+      "promoted": false,
+      "decision_reason": "Temperature scaling (T=0.5743) improves ECE on known test, but q20 floor had raw-vs-scaled mismatch (0.5270 vs 0.7703); held back from promotion.",
+      "sha256": "0168c4efd554112c96a1cf1043624afb4c7f4b20f9c85095d2a019d2e1488738",
+      "bytes": 134229,
+      "artifact": {
+        "sha256": "0168c4efd554112c96a1cf1043624afb4c7f4b20f9c85095d2a019d2e1488738",
+        "bytes": 134229,
+        "keys": [
+          "W",
+          "b",
+          "center",
+          "centroids",
+          "classes",
+          "floor",
+          "margin",
+          "orig_floor",
+          "scale",
+          "temperature",
+          "threshold"
+        ],
+        "shapes": {
+          "W": [
+            8,
+            1024
+          ],
+          "b": [
+            8
+          ],
+          "center": [
+            1024
+          ],
+          "centroids": [
+            8,
+            1024
+          ],
+          "classes": [
+            8
+          ],
+          "floor": [],
+          "margin": [],
+          "orig_floor": [],
+          "scale": [
+            1024
+          ],
+          "temperature": [],
+          "threshold": []
+        },
+        "all_numeric_finite": true,
+        "scale_strictly_positive": true,
+        "classes": [
+          "cow",
+          "dog",
+          "engine",
+          "frog",
+          "rain",
+          "rooster",
+          "thunderstorm",
+          "wind"
+        ],
+        "floor": 0.527028,
+        "threshold": 0.4295,
+        "margin": 0.074361,
+        "temperature": 0.5743
+      }
+    },
+    "image_candidate_v2": {
+      "file": "experiments/candidates/image_model_candidate_v2.npz",
+      "role": "experimental_candidate",
+      "promoted": false,
+      "decision_reason": "Rejected due to degenerate infinite threshold at FPR<=20% cap on proxy validation.",
+      "sha256": "3c64c5d0473b081e89dfe38edaadd37fb366e06d988f405fd2f431ab0ed1f84b",
+      "bytes": 28109,
+      "artifact": {
+        "sha256": "3c64c5d0473b081e89dfe38edaadd37fb366e06d988f405fd2f431ab0ed1f84b",
+        "bytes": 28109,
+        "keys": [
+          "W",
+          "b",
+          "center",
+          "centroids",
+          "classes",
+          "floor",
+          "margin",
+          "scale",
+          "selected_C",
+          "temperature",
+          "threshold"
+        ],
+        "shapes": {
+          "W": [
+            4,
+            384
+          ],
+          "b": [
+            4
+          ],
+          "center": [
+            384
+          ],
+          "centroids": [
+            4,
+            384
+          ],
+          "classes": [
+            4
+          ],
+          "floor": [],
+          "margin": [],
+          "scale": [
+            384
+          ],
+          "selected_C": [],
+          "temperature": [],
+          "threshold": []
+        },
+        "all_numeric_finite": false,
+        "scale_strictly_positive": true,
+        "classes": [
+          "bobcat",
+          "coyote",
+          "empty",
+          "raccoon"
+        ],
+        "floor": null,
+        "threshold": 0.901226,
+        "margin": 0.057594,
+        "temperature": 0.954842
+      }
+    },
+    "frog_candidate_v2_svc": {
+      "file": "experiments/candidates/frog_candidate_v2.joblib",
+      "role": "experimental_candidate",
+      "promoted": false,
+      "decision_reason": "Experimental RBF-SVC evaluated via RecordID CV; baseline preserved unless untouched recording-level improvement is confirmed.",
+      "sha256": "1c7a8f928e8471e0eb73fe51cca66cfab89210a87c913f5259bf9d81a11212ca",
+      "bytes": 185331
+    }
+  },
+  "external_encoders": {
+    "audio": {
+      "filename": "yam.onnx",
+      "sha256": "1510041dce24a2e9e84ec546807ac408ae496da6d1ed41bc3ccba649623f8e19",
+      "source": "https://huggingface.co/zeropointnine/yamnet-onnx",
+      "expected_dim": 1024,
+      "present_locally": true,
+      "local_sha256": "1510041dce24a2e9e84ec546807ac408ae496da6d1ed41bc3ccba649623f8e19",
+      "sha256_match": true
+    },
+    "image": {
+      "filename": "dino.onnx",
+      "sha256": "f22797eabf810a75e41de68d378541ebea372122b25c4ce3ef25ff618250c20a",
+      "source": "https://huggingface.co/onnx-community/dinov2-small",
+      "expected_dim": 384,
+      "present_locally": true,
+      "local_sha256": "f22797eabf810a75e41de68d378541ebea372122b25c4ce3ef25ff618250c20a",
+      "sha256_match": true
+    }
+  },
+  "ghost_population": {
+    "model_type": "Bayesian detection-corrected occupancy model (fold-specific imputation + site-grouped 5-fold CV)",
+    "data_nature": "Supplied synthetic monitoring dataset (60 CAL sites, 60 BLIND sites; NOT real-world field accuracy)",
+    "uncertainty_method": "heuristic_ensemble_spread_not_calibrated_ci",
+    "loss_risk_method": "heuristic_marginal_product_not_transition_prob",
+    "bootstrap_resampling_unit": "site_cluster",
+    "milp_objective": "Heuristic stakeholder weights (0.45 info, 0.40 loss_risk_score, 0.15 obs_failure_risk)"
+  },
+  "adaption_ai": {
+    "sdk_version": "0.21.0",
+    "cloud_training_executed": false,
+    "local_baseline_is_adaption_trained": false,
+    "note": "No ADAPTION_API_KEY configured; cloud AutoScientist execution remains NOT EXECUTED."
+  }
+}

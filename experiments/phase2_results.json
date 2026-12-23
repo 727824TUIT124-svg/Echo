@@ -154,7 +154,8 @@
       "held_out_ood_fpr20_cap": {
         "auroc": 0.7859,
         "pr_auc": 0.8974,
-        "threshold": Infinity,
+        "threshold": null,
+        "threshold_status": "infinite_degenerate_no_finite_threshold",
         "unknown_tpr": 0.0,
         "known_fpr": 0.0,
         "tp": 0,
